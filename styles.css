@@ -1954,7 +1954,7 @@ code {
    TABLET & TOUCH UI OVERHAUL (iPad, Android Tablets, Compact Laptops)
    ========================================================================== */
 
-@media (max-width: 1200px) {
+@media (max-width: 1380px), (hover: none) and (pointer: coarse) {
   .app-shell {
     max-width: 100%;
     padding: 12px 14px 36px;

@@ -1,16 +1,16 @@
-/* Bass Trainer + BassSheet Studio — Unified Offline Service Worker (PWA) */
-const CACHE_NAME = 'bass-trainer-v3';
+/* Bass Trainer + BassSheet Studio — Network-First Offline Service Worker */
+const CACHE_NAME = 'bass-trainer-v4';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css',
+  './styles.css?v=4',
   './app.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
   './pdf-studio/',
   './pdf-studio/index.html',
-  './pdf-studio/styles.css',
+  './pdf-studio/styles.css?v=4',
   './pdf-studio/app.js',
   './pdf-studio/manifest.webmanifest',
   './pdf-studio/icon-192.png',
@@ -18,9 +18,7 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
   self.skipWaiting();
 });
 
@@ -36,17 +34,14 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.status === 200) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
