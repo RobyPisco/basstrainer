@@ -102,6 +102,27 @@
       };
     }
 
+    if (viewId === 'three-oct') {
+      const threeOctPos = [
+        // Ottava 1 (E1 -> D2)
+        { s: 3, f: 0, finger: 0 }, { s: 3, f: 1, finger: 1 }, { s: 3, f: 3, finger: 3 },
+        { s: 2, f: 0, finger: 0 }, { s: 2, f: 2, finger: 2 }, { s: 2, f: 3, finger: 3 }, { s: 2, f: 5, finger: 1 },
+        // Ottava 2 (E2 -> D3)
+        { s: 2, f: 7, finger: 1 }, { s: 2, f: 8, finger: 2 }, { s: 2, f: 10, finger: 4 },
+        { s: 1, f: 7, finger: 1 }, { s: 1, f: 9, finger: 3 }, { s: 1, f: 10, finger: 4 }, { s: 1, f: 12, finger: 1 },
+        // Ottava 3 (E3 -> E4)
+        { s: 1, f: 14, finger: 1 }, { s: 1, f: 15, finger: 2 }, { s: 1, f: 17, finger: 4 },
+        { s: 0, f: 14, finger: 1 }, { s: 0, f: 16, finger: 3 }, { s: 0, f: 17, finger: 4 },
+        { s: 0, f: 19, finger: 2 }, { s: 0, f: 21, finger: 4 },
+      ].filter((p) => p.f <= state.maxFret);
+      return {
+        title: `Scala Mi Frigio — 3 Ottave Complete (tasto 0 → tasto ${state.maxFret >= 21 ? 21 : 19})`,
+        tip: `🔥 <strong>3 Ottave su tutto il manico (22 note, Mi1 → Mi4):</strong> la 2ª ottava (tasti 7–10) e la 3ª ottava (tasti 14–17) usano lo <strong>stesso identico schema <code>1-2-4 / 1-3-4</code></strong>! <em>(Nota: il Mi della 3ª ottava è al 21° tasto sulla 1ª corda; su un basso a 20 tasti ti fermi al Re al 19° tasto.)</em>`,
+        positions: threeOctPos,
+        sequence: threeOctPos.map((p) => [p.s, p.f]),
+      };
+    }
+
     if (viewId === 'open') {
       const openPos = [
         { s: 3, f: r,     finger: fingerFor(r, r) },
@@ -1538,11 +1559,11 @@
     const fb = document.getElementById('fretboard');
     fb.classList.toggle('is-20', state.maxFret >= 20);
     const cols = state.maxFret + 1;
-    const inlaySingle = new Set([3, 5, 7, 9, 15, 17, 19]);
+    const inlaySingle = new Set([3, 5, 7, 9, 15, 17, 19, 21]);
 
     const grid = document.createElement('div');
     grid.className = 'fb-grid';
-    const minColPx = state.maxFret >= 20 ? 38 : 44;
+    const minColPx = state.maxFret >= 24 ? 34 : state.maxFret >= 20 ? 38 : 44;
     grid.style.gridTemplateColumns = `56px 50px repeat(${state.maxFret}, minmax(${minColPx}px, 1fr))`;
 
     const highlightString =
@@ -1575,7 +1596,7 @@
           dot.className = 'fb-inlay-dot fb-inlay-double-bottom';
           cell.appendChild(dot);
         }
-        if (f === 12 && (s === 0 || s === 3)) {
+        if ((f === 12 || f === 24) && (s === 0 || s === 3)) {
           const dot = document.createElement('span');
           dot.className = 'fb-inlay-dot fb-inlay-center';
           cell.appendChild(dot);
@@ -1604,7 +1625,7 @@
     grid.appendChild(emptyCorner);
     for (let f = 0; f < cols; f++) {
       const num = document.createElement('div');
-      const isMarked = inlaySingle.has(f) || f === 12;
+      const isMarked = inlaySingle.has(f) || f === 12 || f === 24;
       num.className = 'fb-fret-num' + (isMarked ? ' marked' : '');
       num.textContent = f === 0 ? '0' : String(f);
       grid.appendChild(num);
@@ -3873,7 +3894,12 @@
         document.querySelectorAll('[data-scale-view]').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         state.scaleView = btn.dataset.scaleView;
-        if ((state.scaleView === 'box12' || state.scaleView === 'two-oct' || state.scaleView.startsWith('str-')) && state.maxFret < 20) {
+        if (state.scaleView === 'three-oct' && state.maxFret < 24) {
+          state.maxFret = 24;
+          document.querySelectorAll('[data-frets]').forEach((b) => {
+            b.classList.toggle('active', b.dataset.frets === '24');
+          });
+        } else if ((state.scaleView === 'box12' || state.scaleView === 'two-oct' || state.scaleView.startsWith('str-')) && state.maxFret < 20) {
           state.maxFret = 20;
           document.querySelectorAll('[data-frets]').forEach((b) => {
             b.classList.toggle('active', b.dataset.frets === '20');
