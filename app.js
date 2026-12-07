@@ -481,6 +481,33 @@
     noise.stop(now + 0.04);
   }
 
+  function playBackingChord(midis, duration = 0.9, volume = 0.14) {
+    const ctx = ensureAudio();
+    const now = ctx.currentTime;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1400, now);
+    filter.frequency.exponentialRampToValueAtTime(520, now + duration);
+    filter.connect(ctx.destination);
+
+    midis.forEach((m, idx) => {
+      const start = now + idx * 0.016; // gentle guitar-like strum
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = idx === 0 ? 'triangle' : 'sawtooth';
+      osc.frequency.setValueAtTime(midiToFreq(m), start);
+
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(volume / midis.length, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+
+      osc.connect(gain);
+      gain.connect(filter);
+      osc.start(start);
+      osc.stop(start + duration + 0.03);
+    });
+  }
+
   function playChime() {
     const ctx = ensureAudio();
     const now = ctx.currentTime;
@@ -590,6 +617,28 @@
       playHiHat(isQuarter);
       if (rhythmSubStep === 0 || rhythmSubStep === 4) playKick();
       if (rhythmSubStep === 2 || rhythmSubStep === 6) playSnare();
+    } else if (state.rhythmMode === 'backing') {
+      playHiHat(isQuarter);
+      if (rhythmSubStep === 0 || rhythmSubStep === 4) playKick();
+      if (rhythmSubStep === 5 && rhythmBar % 2 === 1) playKick();
+      if (rhythmSubStep === 2 || rhythmSubStep === 6) playSnare();
+
+      const isF = (rhythmBar % 4) >= 2;
+      const chordMidis = isF ? [53, 57, 60, 65] : [52, 55, 59, 64]; // F3-A3-C4-F4 vs E3-G3-B3-E4
+      const stepSec = 60 / state.bpm;
+      if (rhythmSubStep === 0) {
+        playBackingChord(chordMidis, stepSec * 1.45, 0.22);
+        const pill = document.getElementById('backing-chord-pill');
+        if (pill) {
+          pill.classList.remove('hidden');
+          pill.classList.toggle('is-f', isF);
+          pill.textContent = isF ? (state.notation === 'it' ? 'Fa' : 'F') : (state.notation === 'it' ? 'Mim' : 'Em');
+        }
+      } else if (rhythmSubStep === 3) {
+        playBackingChord(chordMidis, stepSec * 0.55, 0.13);
+      } else if (rhythmSubStep === 6) {
+        playBackingChord(chordMidis, stepSec * 0.75, 0.15);
+      }
     }
 
     if (isQuarter) {
@@ -628,6 +677,8 @@
     document.querySelectorAll('[data-rhythm]').forEach((b) => {
       b.classList.toggle('active', b.dataset.rhythm === mode);
     });
+    const chordPill = document.getElementById('backing-chord-pill');
+    if (chordPill && mode !== 'backing') chordPill.classList.add('hidden');
     if (mode === 'off') {
       stopPlayback();
       stopCustomLoop(false);
@@ -730,6 +781,7 @@
       const tuneMark = Math.abs(res.cents) <= 12 ? '✓' : res.cents > 0 ? '▲' : '▼';
       pill.classList.remove('is-error');
       pill.innerHTML = `🎤 Sento: <strong>${noteName(res.pc)}</strong> (${Math.round(res.freq)} Hz · ${sign}${res.cents}c ${tuneMark})`;
+      updateTunerUI(res);
 
       if (res.pc === mic.lastPc) {
         mic.stableFrames++;
@@ -770,6 +822,7 @@
       mic.analyser = null;
       btn.classList.remove('active');
       pill.classList.add('hidden');
+      syncTunerMicBtn();
       return;
     }
 
@@ -802,6 +855,7 @@
       btn.classList.add('active');
       pill.classList.remove('hidden', 'is-error');
       pill.textContent = '🎤 In ascolto… suona una nota sul tuo basso!';
+      syncTunerMicBtn();
       micLoop();
     } catch (err) {
       pill.classList.remove('hidden');
@@ -3503,8 +3557,96 @@
   }
 
   // --------------------------------------------------------------------------
-  // 15. PWA (OFFLINE SERVICE WORKER & TABLET INSTALL PROMPT)
+  // 15. BASS TUNER MODAL & PWA
   // --------------------------------------------------------------------------
+  function syncTunerMicBtn() {
+    const btn = document.getElementById('btn-tuner-mic');
+    if (!btn) return;
+    btn.textContent = mic.active ? '⏹ Spegni Microfono' : '🎤 Attiva Microfono';
+  }
+
+  function updateTunerUI(res) {
+    const modal = document.getElementById('tuner-modal');
+    if (!modal || modal.classList.contains('hidden')) return;
+
+    const noteEl = document.getElementById('tuner-note');
+    const freqEl = document.getElementById('tuner-freq');
+    const needle = document.getElementById('tuner-needle');
+    const advice = document.getElementById('tuner-advice');
+
+    const clamped = Math.max(-50, Math.min(50, res.cents));
+    const inTune = Math.abs(res.cents) <= 6;
+    const sign = res.cents >= 0 ? '+' : '';
+
+    noteEl.textContent = noteName(res.pc);
+    noteEl.classList.toggle('in-tune', inTune);
+    freqEl.textContent = `${res.freq.toFixed(1)} Hz · ${sign}${res.cents} cent`;
+
+    needle.style.left = `${50 + clamped}%`;
+    needle.classList.toggle('in-tune', inTune);
+
+    if (inTune) {
+      advice.className = 'tuner-advice ok';
+      advice.textContent = '✓ PERFETTO! Corda accordata!';
+    } else if (res.cents < 0) {
+      advice.className = 'tuner-advice warn';
+      advice.textContent = `▲ Calante (${res.cents}c) — Tira leggermente la chiavetta`;
+    } else {
+      advice.className = 'tuner-advice warn';
+      advice.textContent = `▼ Crescente (+${res.cents}c) — Allenta leggermente la chiavetta`;
+    }
+
+    document.querySelectorAll('.tuner-str-btn').forEach((b) => {
+      const match = Number(b.dataset.tunerPc) === res.pc;
+      b.classList.toggle('active', match && !inTune);
+      b.classList.toggle('in-tune', match && inTune);
+    });
+  }
+
+  function initTunerModal() {
+    const modal = document.getElementById('tuner-modal');
+    const openBtn = document.getElementById('btn-open-tuner');
+    const closeBtn = document.getElementById('btn-close-tuner');
+    const micBtn = document.getElementById('btn-tuner-mic');
+
+    if (openBtn && modal) {
+      openBtn.addEventListener('click', () => {
+        modal.classList.remove('hidden');
+        syncTunerMicBtn();
+        if (mic.active) {
+          document.getElementById('tuner-advice').textContent = '🎤 Microfono attivo: suona una corda a vuoto!';
+        }
+      });
+    }
+
+    const closeModal = () => {
+      if (modal) modal.classList.add('hidden');
+    };
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+    }
+
+    if (micBtn) {
+      micBtn.addEventListener('click', async () => {
+        await toggleMic();
+        syncTunerMicBtn();
+        if (mic.active) {
+          document.getElementById('tuner-advice').textContent = '🎤 Microfono attivo: suona una corda a vuoto!';
+        }
+      });
+    }
+
+    document.querySelectorAll('.tuner-str-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const midi = Number(btn.dataset.tunerMidi);
+        playBassNote(midi, 2.2, 0.52);
+      });
+    });
+  }
+
   function initPwa() {
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -3536,6 +3678,7 @@
   wireEvents();
   wirePdfGeneratorEvents();
   wireLoopMakerEvents();
+  initTunerModal();
   initPwa();
   renderAll();
 })();

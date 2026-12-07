@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Bass Trainer">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <div class="app-shell">
@@ -43,13 +43,15 @@
           </div>
         </div>
 
-        <!-- Rhythm / Metronome / Drums -->
-        <div class="rhythm-bar" title="Metronomo o batteria base integrata">
+        <!-- Rhythm / Metronome / Drums / Backing Track -->
+        <div class="rhythm-bar" title="Metronomo, batteria o base musicale Mi Frigio (Em ↔ F)">
           <div class="segmented" role="group" aria-label="Ritmo">
             <button class="seg-btn active" data-rhythm="off">⏹ Stop</button>
             <button class="seg-btn" data-rhythm="click">⏱ Click</button>
             <button class="seg-btn" data-rhythm="drums">🥁 Batteria</button>
+            <button class="seg-btn" data-rhythm="backing">🎶 Base Em↔F</button>
           </div>
+          <span id="backing-chord-pill" class="backing-chord-pill hidden">Em</span>
           <div class="rhythm-bpm">
             <input type="range" id="global-bpm" min="45" max="140" value="75" aria-label="BPM globali">
             <span id="global-bpm-val">75</span><small>BPM</small>
@@ -70,6 +72,10 @@
         <button id="btn-mic" class="btn-mic" title="Ascolta il tuo basso vero dal microfono o dalla scheda audio">
           <span class="mic-dot"></span>
           <span>🎤 Mic Basso</span>
+        </button>
+
+        <button id="btn-open-tuner" class="btn-secondary" title="Apri l'accordatore visivo a lancetta per basso 4 corde">
+          🎯 Accordatore
         </button>
 
         <button id="btn-install-pwa" class="btn-primary hidden" title="Installa Bass Trainer come app sul tuo tablet o PC">
@@ -733,6 +739,52 @@
         </article>
       </div>
     </main>
+  </div>
+
+  <!-- BASS TUNER MODAL -->
+  <div id="tuner-modal" class="tuner-modal hidden" role="dialog" aria-modal="true" aria-label="Accordatore per Basso">
+    <div class="tuner-dialog">
+      <div class="tuner-header">
+        <div>
+          <h3>🎯 Accordatore Basso 4 Corde</h3>
+          <p class="muted">Suona una corda a vuoto alla volta: porta la lancetta al centro verde!</p>
+        </div>
+        <button id="btn-close-tuner" class="btn-secondary">✕ Chiudi</button>
+      </div>
+
+      <!-- 4 Bass String Targets (also play reference tone on click!) -->
+      <div class="tuner-strings" id="tuner-strings">
+        <button class="tuner-str-btn" data-tuner-midi="28" data-tuner-pc="4"><strong>Mi</strong><small>4ª · 41.2 Hz</small></button>
+        <button class="tuner-str-btn" data-tuner-midi="33" data-tuner-pc="9"><strong>La</strong><small>3ª · 55.0 Hz</small></button>
+        <button class="tuner-str-btn" data-tuner-midi="38" data-tuner-pc="2"><strong>Re</strong><small>2ª · 73.4 Hz</small></button>
+        <button class="tuner-str-btn" data-tuner-midi="43" data-tuner-pc="7"><strong>Sol</strong><small>1ª · 98.0 Hz</small></button>
+      </div>
+      <p class="muted" style="text-align:center;font-size:0.78rem;margin:6px 0 14px;">💡 Tocca una corda qui sopra per ascoltare la nota di riferimento ad orecchio.</p>
+
+      <!-- Main Visual Readout & Needle -->
+      <div class="tuner-display">
+        <div id="tuner-note" class="tuner-note">--</div>
+        <div id="tuner-freq" class="tuner-freq">In attesa del microfono…</div>
+
+        <div class="tuner-meter">
+          <div class="tuner-scale-labels">
+            <span>♭ Calante (-50)</span>
+            <span class="tuner-center-lbl">✓ 0</span>
+            <span>Crescente (+50) ♯</span>
+          </div>
+          <div class="tuner-track">
+            <div class="tuner-center-zone"></div>
+            <div id="tuner-needle" class="tuner-needle" style="left: 50%;"></div>
+          </div>
+        </div>
+
+        <div id="tuner-advice" class="tuner-advice">Premi "Attiva Microfono" per accordare il tuo basso</div>
+      </div>
+
+      <div class="tuner-actions">
+        <button id="btn-tuner-mic" class="btn-primary">🎤 Attiva Microfono</button>
+      </div>
+    </div>
   </div>
 
   <script src="app.js"></script>
