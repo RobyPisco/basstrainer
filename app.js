@@ -148,6 +148,47 @@
       };
     }
 
+    // Single-string horizontal exercises (0 -> maxFret)
+    if (viewId.startsWith('str-')) {
+      const targetS = Number(viewId.split('-')[1]);
+      const sObj = STRINGS[targetS];
+      const scaleMap = getPhrygianMap(4);
+      const pos = [];
+      for (let f = 0; f <= state.maxFret; f++) {
+        const pc = (sObj.pc + f) % 12;
+        if (scaleMap.has(pc)) {
+          pos.push({ s: targetS, f, finger: f === 0 ? 0 : undefined });
+        }
+      }
+      return {
+        title: `Mi Frigio Orizzontale — Solo ${sObj.numLabel} corda (${stringName(sObj)}, tasti 0–${state.maxFret})`,
+        tip: `🎸 <strong>Esercizio 1 corda alla volta (${sObj.numLabel} corda · ${stringName(sObj)}):</strong> suona lentamente dal tasto 0 al ${state.maxFret} e poi torna indietro, <strong>pronunciando ad alta voce il nome di ogni nota</strong>. È il metodo migliore del mondo per memorizzare tutto il manico!`,
+        positions: pos,
+        sequence: pos.map((p) => [p.s, p.f]),
+      };
+    }
+
+    if (viewId === 'zone2' || viewId === 'zone4') {
+      const startF = viewId === 'zone2' ? 3 : 10;
+      const endF = Math.min(state.maxFret, startF + 4);
+      const scaleMap = getPhrygianMap(4);
+      const pos = [];
+      for (let s = 3; s >= 0; s--) {
+        for (let f = startF; f <= endF; f++) {
+          const pc = (STRINGS[s].pc + f) % 12;
+          if (scaleMap.has(pc)) {
+            pos.push({ s, f, finger: Math.min(4, Math.max(1, f - startF + 1)) });
+          }
+        }
+      }
+      return {
+        title: `Scala Mi Frigio — ${viewId === 'zone2' ? 'Zona 2' : 'Zona 4'} (tasti ${startF}–${endF}, tutte e 4 le corde)`,
+        tip: `🗺️ <strong>${viewId === 'zone2' ? 'Zona 2' : 'Zona 4'} (tasti ${startF}–${endF}):</strong> collega perfettamente le zone adiacenti senza buchi sul manico. Indice al tasto <strong>${startF}</strong>!`,
+        positions: pos,
+        sequence: pos.map((p) => [p.s, p.f]),
+      };
+    }
+
     // box12: Octave box across all 4 strings
     const base12 = r + 12 <= state.maxFret - 3 ? r + 12 : Math.max(12, state.maxFret - 4);
     const scaleMap = getPhrygianMap(rootPc);
@@ -168,7 +209,7 @@
     };
   }
 
-  // All 7 diatonic triads of E Phrygian with left-hand fingerings
+  // All 7 diatonic triads of E Phrygian — STRICTLY IN FIRST 4 FRETS (0-4)!
   const TRIADS = [
     {
       id: 'Em',
@@ -185,7 +226,7 @@
         { s: 2, f: 2, role: 'fifth', label: '5', finger: 2 },
       ],
       feel: 'È la <strong>triade "casa"</strong> del Mi Frigio: suono scuro, solido e malinconico. Tutte le frasi tendono a tornare qui.',
-      fingering: '4ª corda a vuoto (<code>0</code> = Mi), anulare al 3° tasto (<code>3</code> = Sol), medio al 2° tasto della 3ª corda (<code>2</code> = Si).',
+      fingering: 'Nei primi 4 tasti: 4ª corda a vuoto (<code>0</code> = Mi), anulare al 3° tasto (<code>3</code> = Sol), medio al 2° tasto della 3ª corda (<code>2</code> = Si).',
     },
     {
       id: 'F',
@@ -201,8 +242,8 @@
         { s: 2, f: 0, role: 'third', label: '3', finger: 0 },
         { s: 2, f: 3, role: 'fifth', label: '5', finger: 3 },
       ],
-      feel: '<strong>La triade simbolo del modo Frigio!</strong> Passare da <em>Mi minore</em> a <em>Fa Maggiore</em> (solo 1 tasto sopra) crea subito l’atmosfera spagnola, flamenco o metal.',
-      fingering: 'Indice al 1° tasto 4ª corda (<code>1</code> = Fa), 3ª corda a vuoto (<code>0</code> = La), anulare al 3° tasto (<code>3</code> = Do).',
+      feel: '<strong>La triade simbolo del modo Frigio!</strong> Passare da <em>Mi minore</em> a <em>Fa Maggiore</em> crea subito l’atmosfera spagnola/dark.',
+      fingering: 'Nei primi 4 tasti: indice al 1° tasto 4ª corda (<code>1</code> = Fa), 3ª corda a vuoto (<code>0</code> = La), anulare al 3° tasto 3ª corda (<code>3</code> = Do).',
     },
     {
       id: 'G',
@@ -214,12 +255,12 @@
       pcs: [7, 11, 2],
       intervals: ['1 (Fond.)', '3 (Terza magg.)', '5 (Quinta)'],
       shape: [
-        { s: 3, f: 3, role: 'root', label: '1', finger: 2 },
-        { s: 2, f: 2, role: 'third', label: '3', finger: 1 },
-        { s: 2, f: 5, role: 'fifth', label: '5', finger: 4 },
+        { s: 3, f: 3, role: 'root', label: '1', finger: 3 },
+        { s: 2, f: 2, role: 'third', label: '3', finger: 2 },
+        { s: 1, f: 0, role: 'fifth', label: '5', finger: 0 },
       ],
-      feel: 'Suono aperto, caldo e luminoso. Offre un bel respiro rispetto alla tensione scura tra Mi minore e Fa Maggiore.',
-      fingering: 'Forma Maggiore classica (<code>2 – 1 – 4</code>): medio al 3° tasto 4ª corda (Sol), indice al 2° tasto 3ª corda (Si), mignolo al 5° tasto 3ª corda (Re).',
+      feel: 'Suono aperto, caldo e luminoso. Usa la 2ª corda a vuoto (Re) senza spostare la mano dai primi 4 tasti!',
+      fingering: 'Nei primi 4 tasti: anulare al 3° tasto 4ª corda (<code>3</code> = Sol), medio al 2° tasto 3ª corda (<code>2</code> = Si), 2ª corda a vuoto (<code>0</code> = Re).',
     },
     {
       id: 'Am',
@@ -231,12 +272,12 @@
       pcs: [9, 0, 4],
       intervals: ['1 (Fond.)', 'b3 (Terza min.)', '5 (Quinta)'],
       shape: [
-        { s: 3, f: 5, role: 'root', label: '1', finger: 1 },
-        { s: 3, f: 8, role: 'third', label: 'b3', finger: 4 },
-        { s: 2, f: 7, role: 'fifth', label: '5', finger: 3 },
+        { s: 2, f: 0, role: 'root', label: '1', finger: 0 },
+        { s: 2, f: 3, role: 'third', label: 'b3', finger: 3 },
+        { s: 1, f: 2, role: 'fifth', label: '5', finger: 2 },
       ],
-      feel: 'Minore profondo e introspettivo. Contiene il <strong>Mi</strong> come sua quinta, quindi si lega benissimo al Mi minore.',
-      fingering: 'Forma Minore classica (<code>1 – 4 – 3</code>): indice al 5° tasto 4ª corda (La), mignolo all’8° tasto (Do), anulare al 7° tasto 3ª corda (Mi).',
+      feel: 'Minore profondo e introspettivo. Ha la stessa identica forma di Mi minore, spostata di una corda verso il basso!',
+      fingering: 'Nei primi 4 tasti: 3ª corda a vuoto (<code>0</code> = La), anulare al 3° tasto 3ª corda (<code>3</code> = Do), medio al 2° tasto 2ª corda (<code>2</code> = Mi).',
     },
     {
       id: 'Bdim',
@@ -248,12 +289,12 @@
       pcs: [11, 2, 5],
       intervals: ['1 (Fond.)', 'b3 (Terza min.)', 'b5 (Quinta dim.)'],
       shape: [
-        { s: 3, f: 7, role: 'root', label: '1', finger: 1 },
-        { s: 3, f: 10, role: 'third', label: 'b3', finger: 4 },
-        { s: 2, f: 8, role: 'fifth', label: 'b5', finger: 2 },
+        { s: 2, f: 2, role: 'root', label: '1', finger: 2 },
+        { s: 1, f: 0, role: 'third', label: 'b3', finger: 0 },
+        { s: 1, f: 3, role: 'fifth', label: 'b5', finger: 3 },
       ],
-      feel: 'Suono <strong>teso e instabile</strong>: la distanza tra Si e Fa è un "tritono". Chiede quasi di cadere subito sul Mi minore o sul Do Maggiore!',
-      fingering: 'Forma Diminuita (<code>1 – 4 – 2</code>): indice al 7° tasto 4ª corda (Si), mignolo al 10° tasto (Re), medio all’8° tasto 3ª corda (Fa).',
+      feel: 'Suono <strong>teso e instabile</strong> (tritono tra Si e Fa): chiede di risolvere sul Mi minore o sul Do Maggiore!',
+      fingering: 'Nei primi 4 tasti: medio al 2° tasto 3ª corda (<code>2</code> = Si), 2ª corda a vuoto (<code>0</code> = Re), anulare al 3° tasto 2ª corda (<code>3</code> = Fa).',
     },
     {
       id: 'C',
@@ -265,12 +306,12 @@
       pcs: [0, 4, 7],
       intervals: ['1 (Fond.)', '3 (Terza magg.)', '5 (Quinta)'],
       shape: [
-        { s: 3, f: 8, role: 'root', label: '1', finger: 2 },
-        { s: 2, f: 7, role: 'third', label: '3', finger: 1 },
-        { s: 2, f: 10, role: 'fifth', label: '5', finger: 4 },
+        { s: 2, f: 3, role: 'root', label: '1', finger: 3 },
+        { s: 1, f: 2, role: 'third', label: '3', finger: 2 },
+        { s: 0, f: 0, role: 'fifth', label: '5', finger: 0 },
       ],
-      feel: 'Ampio, epico e stabile. Ha due note in comune con il Mi minore (Mi e Sol), per questo suonano benissimo insieme.',
-      fingering: 'Identica alla forma di Sol Maggiore (<code>2 – 1 – 4</code>): medio all’8° tasto (Do), indice al 7° (Mi), mignolo al 10° (Sol).',
+      feel: 'Ampio, epico e stabile. Stessa forma di Sol Maggiore, spostata di una corda verso il basso!',
+      fingering: 'Nei primi 4 tasti: anulare al 3° tasto 3ª corda (<code>3</code> = Do), medio al 2° tasto 2ª corda (<code>2</code> = Mi), 1ª corda a vuoto (<code>0</code> = Sol).',
     },
     {
       id: 'Dm',
@@ -282,12 +323,116 @@
       pcs: [2, 5, 9],
       intervals: ['1 (Fond.)', 'b3 (Terza min.)', '5 (Quinta)'],
       shape: [
-        { s: 2, f: 5, role: 'root', label: '1', finger: 1 },
-        { s: 2, f: 8, role: 'third', label: 'b3', finger: 4 },
-        { s: 1, f: 7, role: 'fifth', label: '5', finger: 3 },
+        { s: 1, f: 0, role: 'root', label: '1', finger: 0 },
+        { s: 1, f: 3, role: 'third', label: 'b3', finger: 3 },
+        { s: 0, f: 2, role: 'fifth', label: '5', finger: 2 },
       ],
-      feel: 'Malinconico e molto fluido per tornare al <strong>Mi minore</strong> (Re minore → Mi minore è una cadenza tipica).',
-      fingering: 'Identica alla forma di La minore (<code>1 – 4 – 3</code>) una corda più in alto: indice al 5° tasto 3ª corda (Re), mignolo all’8° (Fa), anulare al 7° 2ª corda (La).',
+      feel: 'Malinconico e molto fluido per tornare al <strong>Mi minore</strong>. Stessa forma di Mi minore e La minore!',
+      fingering: 'Nei primi 4 tasti: 2ª corda a vuoto (<code>0</code> = Re), anulare al 3° tasto 2ª corda (<code>3</code> = Fa), medio al 2° tasto 1ª corda (<code>2</code> = La).',
+    },
+  ];
+
+  // ALL INVERSIONS OF E MINOR TRIAD (Mi - Sol - Si) ACROSS THE ENTIRE 20-FRET NECK
+  const EM_INVERSIONS = [
+    {
+      id: 'root-0', type: 'root', typeLabel: 'Fondamentale', qClass: 'q-min',
+      zone: 'Tasti 0–3', order: 'Mi · Sol · Si',
+      shape: [
+        { s: 3, f: 0, role: 'root', finger: 0 },
+        { s: 3, f: 3, role: 'third', finger: 3 },
+        { s: 2, f: 2, role: 'fifth', finger: 2 },
+      ],
+      tip: 'Posizione aperta: 4ª corda a vuoto (Mi), 3° tasto (Sol), 3ª corda 2° tasto (Si).',
+    },
+    {
+      id: 'first-2', type: 'first', typeLabel: '1° Rivolto', qClass: 'q-maj',
+      zone: 'Tasti 2–3', order: 'Sol · Si · Mi',
+      shape: [
+        { s: 3, f: 3, role: 'third', finger: 3 },
+        { s: 2, f: 2, role: 'fifth', finger: 2 },
+        { s: 1, f: 2, role: 'root', finger: 1 },
+      ],
+      tip: 'Si parte dal <strong>Sol</strong> (3ª minore) al basso! Forma su 3 corde <code>3–2–2</code>.',
+    },
+    {
+      id: 'second-2', type: 'second', typeLabel: '2° Rivolto', qClass: 'q-dim',
+      zone: 'Tasti 2–5', order: 'Si · Mi · Sol',
+      shape: [
+        { s: 2, f: 2, role: 'fifth', finger: 1 },
+        { s: 1, f: 2, role: 'root', finger: 1 },
+        { s: 1, f: 5, role: 'third', finger: 4 },
+      ],
+      tip: 'Si parte dal <strong>Si</strong> (5ª giusta) al basso! <code>Si</code> e <code>Mi</code> sono sullo stesso tasto (2–2), poi mignolo al 5 (Sol).',
+    },
+    {
+      id: 'second-7', type: 'second', typeLabel: '2° Rivolto', qClass: 'q-dim',
+      zone: 'Tasti 7–10 (4ª→3ª)', order: 'Si · Mi · Sol',
+      shape: [
+        { s: 3, f: 7, role: 'fifth', finger: 1 },
+        { s: 2, f: 7, role: 'root', finger: 1 },
+        { s: 2, f: 10, role: 'third', finger: 4 },
+      ],
+      tip: 'Stessa forma del 2° Rivolto (<code>1–1–4</code>) nella zona centrale: 4ª corda tasto 7 (Si), 3ª corda tasto 7 (Mi) e 10 (Sol).',
+    },
+    {
+      id: 'root-7', type: 'root', typeLabel: 'Fondamentale', qClass: 'q-min',
+      zone: 'Tasti 7–10', order: 'Mi · Sol · Si',
+      shape: [
+        { s: 2, f: 7, role: 'root', finger: 1 },
+        { s: 2, f: 10, role: 'third', finger: 4 },
+        { s: 1, f: 9, role: 'fifth', finger: 3 },
+      ],
+      tip: 'Forma minore trasportabile (<code>1–4–3</code>) dal Mi al 7° tasto sulla 3ª corda.',
+    },
+    {
+      id: 'first-9', type: 'first', typeLabel: '1° Rivolto', qClass: 'q-maj',
+      zone: 'Tasti 9–10', order: 'Sol · Si · Mi',
+      shape: [
+        { s: 2, f: 10, role: 'third', finger: 3 },
+        { s: 1, f: 9, role: 'fifth', finger: 2 },
+        { s: 0, f: 9, role: 'root', finger: 1 },
+      ],
+      tip: 'Identica alla forma <code>3–2–2</code> del 1° Rivolto, ma sulle 3 corde acute (tasti <code>10–9–9</code>)!',
+    },
+    {
+      id: 'second-9', type: 'second', typeLabel: '2° Rivolto', qClass: 'q-dim',
+      zone: 'Tasti 9–12', order: 'Si · Mi · Sol',
+      shape: [
+        { s: 1, f: 9, role: 'fifth', finger: 1 },
+        { s: 0, f: 9, role: 'root', finger: 1 },
+        { s: 0, f: 12, role: 'third', finger: 4 },
+      ],
+      tip: 'Stessa forma <code>1–1–4</code> sulle corde acute: 2ª corda tasto 9 (Si), 1ª corda tasto 9 (Mi) e 12 (Sol).',
+    },
+    {
+      id: 'root-12', type: 'root', typeLabel: 'Fondamentale', qClass: 'q-min',
+      zone: 'Tasti 12–15', order: 'Mi · Sol · Si',
+      shape: [
+        { s: 3, f: 12, role: 'root', finger: 1 },
+        { s: 3, f: 15, role: 'third', finger: 4 },
+        { s: 2, f: 14, role: 'fifth', finger: 3 },
+      ],
+      tip: 'Forma minore classica (<code>1–4–3</code>) all’ottava sulla 4ª corda (tasto 12 = doppio pallino).',
+    },
+    {
+      id: 'first-14', type: 'first', typeLabel: '1° Rivolto', qClass: 'q-maj',
+      zone: 'Tasti 14–15', order: 'Sol · Si · Mi',
+      shape: [
+        { s: 3, f: 15, role: 'third', finger: 3 },
+        { s: 2, f: 14, role: 'fifth', finger: 2 },
+        { s: 1, f: 14, role: 'root', finger: 1 },
+      ],
+      tip: 'Ancora la forma <code>3–2–1</code> del 1° Rivolto (tasti <code>15–14–14</code>), un’ottava esatta sopra il <code>3–2–2</code>!',
+    },
+    {
+      id: 'second-14', type: 'second', typeLabel: '2° Rivolto', qClass: 'q-dim',
+      zone: 'Tasti 14–17', order: 'Si · Mi · Sol',
+      shape: [
+        { s: 2, f: 14, role: 'fifth', finger: 1 },
+        { s: 1, f: 14, role: 'root', finger: 1 },
+        { s: 1, f: 17, role: 'third', finger: 4 },
+      ],
+      tip: 'Un’ottava esatta sopra il <code>2–2–5</code>: forma <code>1–1–4</code> ai tasti <code>14–14–17</code>!',
     },
   ];
 
@@ -316,10 +461,10 @@
     },
     {
       id: 'all-triads',
-      title: 'Tutte le 7 Triadi a catena',
+      title: 'Le 7 Triadi nei primi 4 tasti',
       duration: 240,
       shortDur: '4 min',
-      instruction: 'Suona gli arpeggi di tutte e 7 le triadi in fila (1 battuta ciascuna). Guarda in anticipo la prossima triade!',
+      instruction: 'Suona tutte e 7 le triadi del Mi Frigio in fila restando sempre tra il capotasto (0) e il 4° tasto!',
     },
     {
       id: 'final-quiz',
@@ -962,16 +1107,19 @@
     eTotalCorrect: 0,
     eFeedback: { text: '', type: '' },
 
-    // Tab 2: Scale
-    scaleRootPc: 4, // Default E (Mi), user can switch to other Phrygian keys
+    // Tab 2: Scale (Solo Mi Frigio — Full Neck Mastery)
+    scaleRootPc: 4,
     scaleView: 'all',
     scaleLabel: 'name',
-    scaleMode: 'explore',
+    scaleMode: 'explore', // 'explore' | 'flashcard' | 'quiz-degree'
     scaleQuizTarget: null,
     scaleQuizStreak: 0,
     scaleQuizFeedback: { text: '', type: '' },
+    flashcardCell: null, // { s, f, pc }
+    flashcardStreak: 0,
+    flashcardFeedback: { text: '', type: '' },
 
-    // Tab 3: Triads
+    // Tab 3: Triads (in frets 0-4)
     selectedTriadIdx: 0,
     triadView: 'shape',
     triadMode: 'explore',
@@ -982,6 +1130,15 @@
     triadEarStreak: 0,
     triadEarAnswered: false,
     triadEarFeedback: { text: '', type: '' },
+
+    // Tab 4: Mi minore Inversions across full neck
+    invFilter: 'all-pos', // 'all-pos' | 'root' | 'first' | 'second' | 'neck'
+    invSelectedIdx: 0,
+    invMode: 'explore', // 'explore' | 'quiz'
+    invQuizIdx: 0,
+    invQuizStreak: 0,
+    invQuizAnswered: false,
+    invQuizFeedback: { text: '', type: '' },
 
     // Tab 4: 15-Minute Guided Session
     stats: loadStats(),
@@ -1109,17 +1266,23 @@
       }
     }
 
-    // TAB 2: SCALA FRIGIA (default Mi Frigio, o altra tonalità scelta)
+    // TAB 2: SCALA MI FRIGIO & NOTE DEL MANICO
     if (state.activeTab === 'scale') {
-      const activeScaleMap = getPhrygianMap(state.scaleRootPc);
+      const activeScaleMap = getPhrygianMap(4);
+      if (state.scaleMode === 'flashcard') {
+        if (state.flashcardCell && state.flashcardCell.s === s && state.flashcardCell.f === f) {
+          return { role: 'mystery', text: '?' };
+        }
+        return null;
+      }
       if (state.scaleMode === 'quiz-degree') {
-        if (pc === state.scaleRootPc && (!state.scaleQuizTarget || state.scaleQuizTarget.pc !== state.scaleRootPc)) {
-          return { role: 'root', text: state.scaleLabel === 'degree' ? '1' : noteName(state.scaleRootPc) };
+        if (pc === 4 && (!state.scaleQuizTarget || state.scaleQuizTarget.pc !== 4)) {
+          return { role: 'root', text: state.scaleLabel === 'degree' ? '1' : noteName(4) };
         }
         if (state.eFound.has(key)) return { role: 'found', text: noteName(pc) };
         if (state.eWrongCell === key) return { role: 'wrong', text: noteName(pc) };
       } else {
-        const view = getScaleViewData(state.scaleView, state.scaleRootPc);
+        const view = getScaleViewData(state.scaleView, 4);
         const scaleNote = activeScaleMap.get(pc);
         if (!view.positions) {
           if (scaleNote) {
@@ -1171,7 +1334,29 @@
       }
     }
 
-    // TAB 4: SESSIONE GUIDATA 15 MINUTI
+    // TAB 4: RIVOLTI DI MI MINORE SU TUTTO IL MANICO
+    if (state.activeTab === 'inversions') {
+      if (state.invMode === 'quiz') {
+        const inv = EM_INVERSIONS[state.invQuizIdx];
+        const match = inv.shape.find((p) => p.s === s && p.f === f);
+        if (match) {
+          return { role: match.role, text: state.invQuizAnswered ? noteName(pc) : '●', finger: match.finger };
+        }
+        return null;
+      }
+      if (state.invFilter === 'neck') {
+        if (pc === 4) return { role: 'root', text: noteName(4) };
+        if (pc === 7) return { role: 'third', text: noteName(7) };
+        if (pc === 11) return { role: 'fifth', text: noteName(11) };
+        return null;
+      }
+      const inv = EM_INVERSIONS[state.invSelectedIdx];
+      const match = inv.shape.find((p) => p.s === s && p.f === f);
+      if (match) return { role: match.role, text: noteName(pc), finger: match.finger };
+      return null;
+    }
+
+    // TAB 4b: SESSIONE GUIDATA 15 MINUTI
     if (state.activeTab === 'routine') {
       const block = SESSION_BLOCKS[state.session.blockIdx];
       if (block.id === 'hunt-e') {
@@ -1228,6 +1413,7 @@
       (state.activeTab === 'routine' && activeBlock.id === 'scale-flow');
     const isTriadView =
       state.activeTab === 'triads' ||
+      state.activeTab === 'inversions' ||
       (state.activeTab === 'routine' && (activeBlock.id === 'groove-ef' || activeBlock.id === 'all-triads'));
 
     if (isScaleView) {
@@ -1275,13 +1461,15 @@
         hintEl.textContent = 'La corda richiesta è evidenziata sul manico. Clicca il tasto giusto o suonalo sul basso!';
       }
     } else if (state.activeTab === 'scale') {
-      const rName = noteName(state.scaleRootPc);
-      if (state.scaleMode === 'quiz-degree') {
-        titleEl.textContent = `Quiz Scala ${rName} Frigio — Trova la nota richiesta`;
-        hintEl.textContent = `I ${rName} sono mostrati in oro come riferimento. Clicca (o suona) la nota richiesta!`;
+      if (state.scaleMode === 'flashcard') {
+        titleEl.textContent = 'Flashcard Note del Manico — Che nota è il tasto con "?"?';
+        hintEl.textContent = 'Scegli il nome della nota tra le 7 note naturali del Mi Frigio (Mi, Fa, Sol, La, Si, Do, Re) per memorizzare tutto il manico!';
+      } else if (state.scaleMode === 'quiz-degree') {
+        titleEl.textContent = 'Quiz Scala Mi Frigio — Trova la nota richiesta';
+        hintEl.textContent = 'I Mi sono mostrati in oro come riferimento. Clicca (o suona) la nota richiesta!';
       } else {
-        titleEl.textContent = getScaleViewData(state.scaleView, state.scaleRootPc).title;
-        hintEl.textContent = 'Clicca i tasti per suonare la scala o premi "Ascolta la Scala". I numeri piccoli in alto a destra sono le dita (1–4)!';
+        titleEl.textContent = getScaleViewData(state.scaleView, 4).title;
+        hintEl.textContent = 'Clicca i tasti per suonare la scala o premi "Ascolta Esercizio". I numeri piccoli in alto a destra sono le dita (0–4)!';
       }
     } else if (state.activeTab === 'triads') {
       const t = TRIADS[state.selectedTriadIdx];
@@ -1295,6 +1483,18 @@
         const modeText = state.triadView === 'shape' ? 'Forma compatta' : 'Tutte le posizioni';
         titleEl.textContent = `Triade ${t.roman} — ${triadDisplayName(t)} (${modeText})`;
         hintEl.textContent = 'Oro = Fondamentale, Azzurro = Terza, Viola = Quinta. I numeri piccoli sui pallini indicano le dita (1–4)!';
+      }
+    } else if (state.activeTab === 'inversions') {
+      if (state.invMode === 'quiz') {
+        titleEl.textContent = 'Quiz Rivolti di Mi Minore — Quale rivolto vedi sul manico?';
+        hintEl.textContent = 'Osserva qual è la nota più grave (Oro = Mi, Azzurro = Sol, Viola = Si) e scegli il rivolto!';
+      } else if (state.invFilter === 'neck') {
+        titleEl.textContent = 'Mi Minore (Mi · Sol · Si) — Tutte le posizioni su tutto il manico';
+        hintEl.textContent = 'Oro = Mi (Tonica), Azzurro = Sol (b3), Viola = Si (5). Tutte le note della triade di Mi minore da 0 a 20!';
+      } else {
+        const inv = EM_INVERSIONS[state.invSelectedIdx];
+        titleEl.textContent = `Mi Minore — ${inv.typeLabel} (${inv.order}) · ${inv.zone}`;
+        hintEl.textContent = 'Oro = Mi (1), Azzurro = Sol (b3), Viola = Si (5). I numeri piccoli indicano le dita (0–4)!';
       }
     } else if (state.activeTab === 'routine') {
       const block = SESSION_BLOCKS[state.session.blockIdx];
@@ -1440,6 +1640,18 @@
       handleScaleQuizClick(s, f, pc);
     } else if (state.activeTab === 'triads' && state.triadMode === 'build') {
       handleTriadBuildClick(s, f, pc);
+    } else if (state.activeTab === 'inversions') {
+      if (state.invMode === 'quiz') {
+        titleEl.textContent = 'Quiz Rivolti di Mi Minore — Quale rivolto vedi sul manico?';
+        hintEl.textContent = 'Osserva qual è la nota più grave (Oro = Mi, Azzurro = Sol, Viola = Si) e scegli il rivolto!';
+      } else if (state.invFilter === 'neck') {
+        titleEl.textContent = 'Mi Minore (Mi · Sol · Si) — Tutte le posizioni su tutto il manico';
+        hintEl.textContent = 'Oro = Mi (Tonica), Azzurro = Sol (b3), Viola = Si (5). Tutte le note della triade di Mi minore da 0 a 20!';
+      } else {
+        const inv = EM_INVERSIONS[state.invSelectedIdx];
+        titleEl.textContent = `Mi Minore — ${inv.typeLabel} (${inv.order}) · ${inv.zone}`;
+        hintEl.textContent = 'Oro = Mi (1), Azzurro = Sol (b3), Viola = Si (5). I numeri piccoli indicano le dita (0–4)!';
+      }
     } else if (state.activeTab === 'routine') {
       const block = SESSION_BLOCKS[state.session.blockIdx];
       if (block.id === 'final-quiz' && state.session.quizCurrent && state.session.quizCurrent.type === 'fret') {
@@ -1652,19 +1864,73 @@
     }
   }
 
+  function pickNextFlashcard() {
+    const candidates = [];
+    for (let s = 0; s < 4; s++) {
+      for (let f = 0; f <= state.maxFret; f++) {
+        const pc = getPitchClass(s, f);
+        if (PHRYGIAN_MAP.has(pc)) candidates.push({ s, f, pc });
+      }
+    }
+    state.flashcardCell = candidates[Math.floor(Math.random() * candidates.length)];
+  }
+
   function renderScaleQuizPanel() {
     const panel = document.getElementById('scale-quiz-panel');
-    if (state.scaleMode !== 'quiz-degree') {
+    if (state.scaleMode === 'explore') {
       panel.classList.add('hidden');
       return;
     }
     panel.classList.remove('hidden');
+
+    if (state.scaleMode === 'flashcard') {
+      if (!state.flashcardCell) pickNextFlashcard();
+      const fc = state.flashcardCell;
+      const sObj = STRINGS[fc.s];
+      panel.innerHTML = `
+        <div class="exercise-stats">
+          <span class="stat-chip">🔥 Serie: ${state.flashcardStreak}</span>
+          <span class="stat-chip">📍 ${sObj.numLabel} corda (${stringName(sObj)}), tasto ${fc.f}</span>
+        </div>
+        <div class="exercise-prompt">Che nota naturale del Mi Frigio è il tasto illuminato con <strong>?</strong> sul manico?</div>
+        <div class="flashcard-note-btns">
+          ${PHRYGIAN_NOTES.map((n) => `<button class="quiz-opt-btn" data-fc-pc="${n.pc}">${noteName(n.pc)}</button>`).join('')}
+        </div>
+        <div class="feedback-msg feedback-${state.flashcardFeedback.type}">${state.flashcardFeedback.text}</div>
+      `;
+
+      panel.querySelectorAll('[data-fc-pc]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const chosen = Number(btn.dataset.fcPc);
+          playBassNote(getMidi(fc.s, fc.f));
+          if (chosen === fc.pc) {
+            state.flashcardStreak++;
+            state.flashcardFeedback = {
+              text: `✅ Esatto! ${sObj.numLabel} corda, tasto ${fc.f} è un ${noteName(fc.pc)}!`,
+              type: 'ok',
+            };
+            pickNextFlashcard();
+          } else {
+            state.flashcardStreak = 0;
+            state.flashcardFeedback = {
+              text: `❌ No, quello è ${noteName(fc.pc)} (${sObj.numLabel} corda, tasto ${fc.f}). Riprova sul prossimo!`,
+              type: 'err',
+            };
+            pickNextFlashcard();
+          }
+          renderScaleQuizPanel();
+          renderFretboard();
+        });
+      });
+      return;
+    }
+
     if (!state.scaleQuizTarget) pickNextScaleQuiz();
     const t = state.scaleQuizTarget;
     panel.innerHTML = `
       <div class="exercise-stats"><span class="stat-chip">🔥 Serie: ${state.scaleQuizStreak}</span></div>
       <div class="exercise-prompt">
-        Clicca (o suona col basso) il grado <span style="color:var(--amber)">${t.degree}</span> del ${noteName(state.scaleRootPc)} Frigio — <em>${t.desc}</em>
+        Clicca (o suona col basso) il grado <span style="color:var(--amber)">${t.degree}</span> del Mi Frigio — <em>${t.desc}</em>
       </div>
       <div class="feedback-msg feedback-${state.scaleQuizFeedback.type}">${state.scaleQuizFeedback.text}</div>
     `;
@@ -1926,7 +2192,157 @@
   }
 
   // --------------------------------------------------------------------------
-  // 12. TAB 4: 15-MINUTE INTERACTIVE GUIDED SESSION
+  // 11b. TAB 4: RIVOLTI DI MI MINORE SU TUTTO IL MANICO
+  // --------------------------------------------------------------------------
+  function getFilteredInversions() {
+    if (state.invFilter === 'all-pos' || state.invFilter === 'neck') {
+      return EM_INVERSIONS.map((inv, idx) => ({ inv, idx }));
+    }
+    return EM_INVERSIONS.map((inv, idx) => ({ inv, idx })).filter((x) => x.inv.type === state.invFilter);
+  }
+
+  function playInversionArpeggio(invIdx, upDown = true) {
+    stopPlayback();
+    const inv = EM_INVERSIONS[invIdx];
+    const seq = upDown
+      ? [inv.shape[0], inv.shape[1], inv.shape[2], inv.shape[1], inv.shape[0]]
+      : [inv.shape[0], inv.shape[1], inv.shape[2]];
+    const stepMs = 360;
+    seq.forEach((pos, i) => {
+      const t = setTimeout(() => {
+        playBassNote(getMidi(pos.s, pos.f), 0.72);
+        flashPlayingCell(pos.s, pos.f, stepMs * 0.85);
+      }, i * stepMs);
+      playbackTimers.push(t);
+    });
+  }
+
+  function playAllInversionsAscending() {
+    stopPlayback();
+    const list = getFilteredInversions();
+    const stepMs = 280;
+    const gap = 1250;
+    list.forEach(({ inv, idx }, posIdx) => {
+      const st = setTimeout(() => {
+        state.invSelectedIdx = idx;
+        if (state.invFilter === 'neck') state.invFilter = 'all-pos';
+        renderInversionsTab();
+        renderFretboard();
+        inv.shape.forEach((p, nIdx) => {
+          const nt = setTimeout(() => {
+            playBassNote(getMidi(p.s, p.f), 0.65);
+            flashPlayingCell(p.s, p.f, stepMs * 0.85);
+          }, nIdx * stepMs);
+          playbackTimers.push(nt);
+        });
+      }, posIdx * gap);
+      playbackTimers.push(st);
+    });
+  }
+
+  function startNextInvQuiz() {
+    state.invQuizIdx = Math.floor(Math.random() * EM_INVERSIONS.length);
+    state.invQuizAnswered = false;
+    state.invQuizFeedback = { text: 'Guarda la nota più grave (in basso/a sinistra) e indovina il rivolto!', type: 'info' };
+    renderInversionsTab();
+    renderFretboard();
+    playInversionArpeggio(state.invQuizIdx, false);
+  }
+
+  function renderInversionsTab() {
+    const cardsEl = document.getElementById('inv-cards');
+    const detailEl = document.getElementById('inv-detail-card');
+    const panelEl = document.getElementById('inv-exercise-panel');
+    if (!cardsEl || !detailEl || !panelEl) return;
+
+    const list = getFilteredInversions();
+    cardsEl.innerHTML = list.map(({ inv, idx }) => {
+      const active = idx === state.invSelectedIdx && state.invFilter !== 'neck' ? 'active' : '';
+      return `
+        <button class="triad-card ${active}" data-inv-idx="${idx}" role="listitem">
+          <div class="triad-roman">${inv.zone}</div>
+          <div class="triad-name">${inv.typeLabel}</div>
+          <div class="triad-quality ${inv.qClass}">${inv.order}</div>
+        </button>
+      `;
+    }).join('');
+
+    cardsEl.querySelectorAll('[data-inv-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        stopPlayback();
+        state.invSelectedIdx = Number(btn.dataset.invIdx);
+        if (state.invFilter === 'neck') state.invFilter = 'all-pos';
+        renderInversionsTab();
+        renderFretboard();
+        playInversionArpeggio(state.invSelectedIdx, false);
+      });
+    });
+
+    const cur = EM_INVERSIONS[state.invSelectedIdx];
+    detailEl.innerHTML = `
+      <h3>🔄 ${cur.typeLabel} di Mi minore — <span style="color:var(--amber)">${cur.zone}</span></h3>
+      <p>Ordine delle note dal grave all'acuto: <strong>${cur.order}</strong></p>
+      <div class="callout callout-amber">
+        <strong>Cos'è questo rivolto?</strong>
+        <p>${
+          cur.type === 'root'
+            ? '<strong>Stato Fondamentale:</strong> la nota più grave è il <strong>Mi (1)</strong>. È il suono più stabile e diretto.'
+            : cur.type === 'first'
+              ? '<strong>1° Rivolto:</strong> la nota più grave è il <strong>Sol (b3)</strong>. Dà un suono più melodico e fluido per collegare gli accordi!'
+              : '<strong>2° Rivolto:</strong> la nota più grave è il <strong>Si (5)</strong>. Suono aperto e potente, facilissimo da ricordare perché Si e Mi sono sullo stesso tasto!'
+        }</p>
+      </div>
+      <div class="tip-box">
+        <strong>✋ Come suonarla in questa zona:</strong>
+        <p>${cur.tip}</p>
+      </div>
+    `;
+
+    if (state.invMode === 'explore') {
+      panelEl.innerHTML = `
+        <div class="exercise-prompt">Esplora i Rivolti di Mi minore su tutto il manico</div>
+        <p class="muted">Clicca una scheda qui sopra per vederne le dita (<code>0–4</code>), oppure premi <strong>🚀 Tutti in salita (0 → 17)</strong> per vedere come i 3 rivolti si incastrano uno dopo l'altro su tutto il basso!</p>
+      `;
+    } else {
+      panelEl.innerHTML = `
+        <div class="exercise-stats"><span class="stat-chip">🔥 Serie: ${state.invQuizStreak}</span></div>
+        <div class="exercise-prompt">Quale rivolto di Mi minore è illuminato sul manico?</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button id="btn-inv-quiz-hear" class="btn-secondary">🔊 Riascolta</button>
+          ${state.invQuizAnswered ? '<button id="btn-inv-quiz-next" class="btn-primary">Prossimo →</button>' : ''}
+        </div>
+        <div class="quiz-options">
+          <button class="quiz-opt-btn ${state.invQuizAnswered && EM_INVERSIONS[state.invQuizIdx].type === 'root' ? 'correct' : ''}" data-inv-ans="root" ${state.invQuizAnswered ? 'disabled' : ''}>Fondamentale (Mi–Sol–Si)</button>
+          <button class="quiz-opt-btn ${state.invQuizAnswered && EM_INVERSIONS[state.invQuizIdx].type === 'first' ? 'correct' : ''}" data-inv-ans="first" ${state.invQuizAnswered ? 'disabled' : ''}>1° Rivolto (Sol–Si–Mi)</button>
+          <button class="quiz-opt-btn ${state.invQuizAnswered && EM_INVERSIONS[state.invQuizIdx].type === 'second' ? 'correct' : ''}" data-inv-ans="second" ${state.invQuizAnswered ? 'disabled' : ''}>2° Rivolto (Si–Mi–Sol)</button>
+        </div>
+        <div class="feedback-msg feedback-${state.invQuizFeedback.type}">${state.invQuizFeedback.text}</div>
+      `;
+      document.getElementById('btn-inv-quiz-hear').addEventListener('click', () => playInversionArpeggio(state.invQuizIdx, false));
+      const nextBtn = document.getElementById('btn-inv-quiz-next');
+      if (nextBtn) nextBtn.addEventListener('click', startNextInvQuiz);
+
+      panelEl.querySelectorAll('[data-inv-ans]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.invQuizAnswered) return;
+          const target = EM_INVERSIONS[state.invQuizIdx];
+          state.invQuizAnswered = true;
+          if (btn.dataset.invAns === target.type) {
+            state.invQuizStreak++;
+            state.invQuizFeedback = { text: `✅ Esatto! Era ${target.typeLabel} (${target.order}) nella zona ${target.zone}!`, type: 'ok' };
+          } else {
+            state.invQuizStreak = 0;
+            state.invQuizFeedback = { text: `❌ Era ${target.typeLabel} (${target.order}). Guarda la nota più grave!`, type: 'err' };
+          }
+          renderInversionsTab();
+          renderFretboard();
+        });
+      });
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // 12. TAB 5: 15-MINUTE INTERACTIVE GUIDED SESSION
   // --------------------------------------------------------------------------
   function generateSessionQuizQuestion(idx) {
     if (idx === 0) {
@@ -2218,9 +2634,10 @@
     if (block.id === 'scale-flow') {
       extra.innerHTML = `
         <div class="mode-pills">
-          <button class="pill-btn ${s.scaleBox === 'open' ? 'active' : ''}" data-sess-box="open">Posizione 1 (4 corde)</button>
-          <button class="pill-btn ${s.scaleBox === 'box7' ? 'active' : ''}" data-sess-box="box7">Box 7° (4 corde)</button>
-          <button class="pill-btn ${s.scaleBox === 'two-oct' ? 'active' : ''}" data-sess-box="two-oct">🚀 2 Ottave (Mi basso → alto)</button>
+          <button class="pill-btn ${s.scaleBox === 'open' ? 'active' : ''}" data-sess-box="open">Zona 1 (0–4)</button>
+          <button class="pill-btn ${s.scaleBox === 'box7' ? 'active' : ''}" data-sess-box="box7">Zona 3 (7–10)</button>
+          <button class="pill-btn ${s.scaleBox === 'two-oct' ? 'active' : ''}" data-sess-box="two-oct">🚀 2 Ottave</button>
+          <button class="pill-btn ${s.scaleBox === 'str-3' ? 'active' : ''}" data-sess-box="str-3">🎸 4ª Corda (0–20)</button>
         </div>
       `;
       extra.querySelectorAll('[data-sess-box]').forEach((b) => {
@@ -3359,6 +3776,7 @@
     renderFindEPanel();
     renderScaleQuizPanel();
     renderTriadsTab();
+    renderInversionsTab();
     renderSessionUI();
     renderLoopMakerUI();
     renderFretboard();
@@ -3448,28 +3866,14 @@
       });
     });
 
-    // Tab 2 controls
-    document.querySelectorAll('[data-scale-root]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        stopPlayback();
-        document.querySelectorAll('[data-scale-root]').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.scaleRootPc = Number(btn.dataset.scaleRoot);
-        if (state.scaleMode === 'quiz-degree') pickNextScaleQuiz();
-        renderScaleNoteStrip();
-        renderScaleTip();
-        renderScaleQuizPanel();
-        renderFretboard();
-      });
-    });
-
+    // Tab 2 controls (Solo Mi Frigio — Full Neck)
     document.querySelectorAll('[data-scale-view]').forEach((btn) => {
       btn.addEventListener('click', () => {
         stopPlayback();
         document.querySelectorAll('[data-scale-view]').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         state.scaleView = btn.dataset.scaleView;
-        if ((state.scaleView === 'box12' || state.scaleView === 'two-oct') && state.maxFret < 20) {
+        if ((state.scaleView === 'box12' || state.scaleView === 'two-oct' || state.scaleView.startsWith('str-')) && state.maxFret < 20) {
           state.maxFret = 20;
           document.querySelectorAll('[data-frets]').forEach((b) => {
             b.classList.toggle('active', b.dataset.frets === '20');
@@ -3498,11 +3902,47 @@
         btn.classList.add('active');
         state.scaleMode = btn.dataset.scaleMode;
         state.scaleQuizFeedback = { text: '', type: '' };
+        state.flashcardFeedback = { text: '', type: '' };
         if (state.scaleMode === 'quiz-degree') pickNextScaleQuiz();
+        if (state.scaleMode === 'flashcard') pickNextFlashcard();
         renderScaleQuizPanel();
         renderFretboard();
       });
     });
+
+    // Tab 4 Inversions controls
+    document.querySelectorAll('[data-inv-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        stopPlayback();
+        document.querySelectorAll('[data-inv-filter]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.invFilter = btn.dataset.invFilter;
+        const filtered = getFilteredInversions();
+        if (filtered.length && !filtered.some((x) => x.idx === state.invSelectedIdx)) {
+          state.invSelectedIdx = filtered[0].idx;
+        }
+        renderInversionsTab();
+        renderFretboard();
+      });
+    });
+
+    document.querySelectorAll('[data-inv-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        stopPlayback();
+        document.querySelectorAll('[data-inv-mode]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.invMode = btn.dataset.invMode;
+        if (state.invMode === 'quiz') {
+          startNextInvQuiz();
+        } else {
+          renderInversionsTab();
+          renderFretboard();
+        }
+      });
+    });
+
+    document.getElementById('btn-play-inv').addEventListener('click', () => playInversionArpeggio(state.invSelectedIdx, true));
+    document.getElementById('btn-play-all-inv').addEventListener('click', playAllInversionsAscending);
 
     // Tab 3 controls
     document.querySelectorAll('[data-triad-view]').forEach((btn) => {

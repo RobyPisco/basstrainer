@@ -195,8 +195,8 @@ body {
 /* MODULE TABS */
 .module-nav {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
   margin-bottom: 18px;
 }
 
@@ -561,6 +561,14 @@ body {
   background: var(--red);
   color: #fff;
   animation: shake 0.32s ease;
+}
+
+.note-dot.role-mystery {
+  background: linear-gradient(135deg, #f59e0b, #f43f5e);
+  color: #fff;
+  font-size: 1rem;
+  box-shadow: 0 0 0 3px #fff, 0 0 18px rgba(245, 158, 11, 0.75);
+  animation: pulse 1.1s infinite;
 }
 
 .note-dot.is-playing {
@@ -2370,4 +2378,53 @@ code {
   display: flex;
   justify-content: center;
   margin-top: 14px;
+}
+
+
+/* ==========================================================================
+   TAB 4: INVERSIONS GRID & FLASHCARD QUIZ
+   ========================================================================== */
+
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 1380px), (hover: none) and (pointer: coarse) {
+  .inv-grid {
+    display: flex;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .inv-grid .triad-card {
+    flex: 0 0 150px;
+  }
+}
+
+.flashcard-note-btns {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 7px;
+  margin-top: 10px;
+}
+
+@media (max-width: 680px) {
+  .flashcard-note-btns {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.tuner-modal {
+  z-index: 1100;
+}
+
+@media print {
+  #tab-inversions,
+  .tuner-modal {
+    display: none !important;
+  }
 }

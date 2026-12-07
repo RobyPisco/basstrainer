@@ -1,9 +1,9 @@
 /* Bass Trainer + BassSheet Studio — Network-First Offline Service Worker */
-const CACHE_NAME = 'bass-trainer-v5';
+const CACHE_NAME = 'bass-trainer-v6';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=5',
+  './styles.css?v=6',
   './app.js',
   './manifest.webmanifest',
   './icon-192.png',

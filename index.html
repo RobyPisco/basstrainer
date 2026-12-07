@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Bass Trainer">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <div class="app-shell">
@@ -90,42 +90,49 @@
         <span class="tab-num">1</span>
         <span class="tab-text">
           <strong>Trova il Mi</strong>
-          <small>Orientamento sul manico</small>
+          <small>Tutti i Mi (0–20)</small>
         </span>
       </button>
       <button class="nav-tab" data-tab="scale">
         <span class="tab-num">2</span>
         <span class="tab-text">
-          <strong>Scala Mi Frigio</strong>
-          <small>Note, suono e diteggiature</small>
+          <strong>Mi Frigio &amp; Note</strong>
+          <small>Tutto il manico</small>
         </span>
       </button>
       <button class="nav-tab" data-tab="triads">
         <span class="tab-num">3</span>
         <span class="tab-text">
-          <strong>Triadi del Mi Frigio</strong>
-          <small>Tutte le 7 triadi e arpeggi</small>
+          <strong>Triadi (Tasti 0–4)</strong>
+          <small>7 triadi in 1ª pos.</small>
+        </span>
+      </button>
+      <button class="nav-tab" data-tab="inversions">
+        <span class="tab-num">4</span>
+        <span class="tab-text">
+          <strong>Rivolti Mi min</strong>
+          <small>Em su tutto il manico</small>
         </span>
       </button>
       <button class="nav-tab" data-tab="routine">
         <span class="tab-num">▶</span>
         <span class="tab-text">
           <strong>Sessione 15 min</strong>
-          <small>Allenamento guidato + teoria</small>
+          <small>Programma guidato</small>
         </span>
       </button>
       <button class="nav-tab" data-tab="loop-maker">
         <span class="tab-num">🔁</span>
         <span class="tab-text">
           <strong>Crea &amp; Loop</strong>
-          <small>Costruisci e suona i tuoi esercizi</small>
+          <small>Tuoi esercizi</small>
         </span>
       </button>
       <a class="nav-tab nav-tab-studio" href="pdf-studio/index.html" title="Apri BassSheet Studio — Generatore PDF completo">
         <span class="tab-num">🖨️</span>
         <span class="tab-text">
           <strong>PDF Studio ↗</strong>
-          <small>Manici, Spartiti, TAB &amp; Diario</small>
+          <small>Fogli &amp; Spartiti</small>
         </span>
       </a>
     </nav>
@@ -246,29 +253,28 @@
         </article>
 
         <article class="card practice-card">
-          <h3>🎛️ Posizioni, Ascolto &amp; Quiz</h3>
+          <h3>🎛️ Esercizi Mi Frigio su Tutto il Manico</h3>
 
           <div class="control-block">
-            <span class="block-label">Tonalità della scala Frigia (di default: Mi Frigio):</span>
-            <div class="mode-pills" id="scale-key-pills">
-              <button class="pill-btn active" data-scale-root="4">Mi</button>
-              <button class="pill-btn" data-scale-root="5">Fa</button>
-              <button class="pill-btn" data-scale-root="7">Sol</button>
-              <button class="pill-btn" data-scale-root="9">La</button>
-              <button class="pill-btn" data-scale-root="11">Si</button>
-              <button class="pill-btn" data-scale-root="0">Do</button>
-              <button class="pill-btn" data-scale-root="2">Re</button>
+            <span class="block-label">Scegli zona o esercizio sul manico (solo Mi Frigio = tutte le note naturali):</span>
+            <div class="mode-pills" id="scale-view-pills">
+              <button class="pill-btn active" data-scale-view="all">🗺️ Tutto il manico</button>
+              <button class="pill-btn" data-scale-view="two-oct">🚀 2 Ottave (Mi → Mi)</button>
+              <button class="pill-btn" data-scale-view="open">Zona 1 (0–4)</button>
+              <button class="pill-btn" data-scale-view="zone2">Zona 2 (3–7)</button>
+              <button class="pill-btn" data-scale-view="box7">Zona 3 (7–10)</button>
+              <button class="pill-btn" data-scale-view="zone4">Zona 4 (10–14)</button>
+              <button class="pill-btn" data-scale-view="box12">Zona 5 (12–16)</button>
             </div>
           </div>
 
           <div class="control-block">
-            <span class="block-label">Cosa visualizzare sul manico (tutte e 4 le corde):</span>
-            <div class="mode-pills" id="scale-view-pills">
-              <button class="pill-btn active" data-scale-view="all">Tutto il manico</button>
-              <button class="pill-btn" data-scale-view="two-oct">🚀 2 Ottave (basso → alto)</button>
-              <button class="pill-btn" data-scale-view="open">Posizione 1 (4 corde)</button>
-              <button class="pill-btn" data-scale-view="box7">Box centrale (4 corde)</button>
-              <button class="pill-btn" data-scale-view="box12">Box ottava (4 corde)</button>
+            <span class="block-label">🎸 Esercizio Orizzontale — Una corda alla volta (0 → 20):</span>
+            <div class="mode-pills" id="scale-string-pills">
+              <button class="pill-btn" data-scale-view="str-3">4ª Corda (Mi)</button>
+              <button class="pill-btn" data-scale-view="str-2">3ª Corda (La)</button>
+              <button class="pill-btn" data-scale-view="str-1">2ª Corda (Re)</button>
+              <button class="pill-btn" data-scale-view="str-0">1ª Corda (Sol)</button>
             </div>
           </div>
 
@@ -283,7 +289,7 @@
           </div>
 
           <div class="player-bar">
-            <button id="btn-play-scale" class="btn-primary">▶ Ascolta la Scala</button>
+            <button id="btn-play-scale" class="btn-primary">▶ Ascolta Esercizio</button>
             <button id="btn-stop-scale" class="btn-secondary">⏹ Stop</button>
             <div class="bpm-control">
               <label for="scale-bpm">Velocità: <strong id="scale-bpm-val">75</strong> BPM</label>
@@ -296,10 +302,11 @@
           <hr class="divider">
 
           <div class="control-block">
-            <span class="block-label">Allenamento Scala:</span>
+            <span class="block-label">🧠 Allenamento: Impara TUTTE le note del manico (0–20):</span>
             <div class="mode-pills" id="scale-quiz-pills">
               <button class="pill-btn active" data-scale-mode="explore">👀 Esplora</button>
-              <button class="pill-btn" data-scale-mode="quiz-degree">🧠 Quiz Gradi &amp; Note</button>
+              <button class="pill-btn" data-scale-mode="flashcard">⚡ Che nota è questo tasto?</button>
+              <button class="pill-btn" data-scale-mode="quiz-degree">🎯 Trova la nota sul manico</button>
             </div>
           </div>
 
@@ -308,17 +315,17 @@
       </div>
     </main>
 
-    <!-- TAB 3: TRIADI DEL MI FRIGIO -->
+    <!-- TAB 3: TRIADI DEL MI FRIGIO (NEI PRIMI 4 TASTI) -->
     <main id="tab-triads" class="tab-panel">
       <section class="card triads-selector-card">
         <div class="triads-header">
           <div>
-            <h3>🔺 Le 7 Triadi del Mi Frigio</h3>
-            <p class="muted">Una <strong>triade</strong> è un accordo di 3 note prese dalla scala "a salti di uno": <strong>1ª (Fondamentale) – 3ª – 5ª</strong>. Clicca una triade per vederla sul manico e ascoltarla!</p>
+            <h3>🔺 Le 7 Triadi del Mi Frigio — Sviluppate nei Primi 4 Tasti (0–4)</h3>
+            <p class="muted">Tutte e 7 le triadi si suonano <strong>senza mai spostare la mano dalla 1ª posizione (tasti 0–4)</strong>! Dito <code>1</code> = tasto 1, <code>2</code> = tasto 2, <code>3</code> = tasto 3, <code>4</code> = tasto 4, <code>0</code> = corda a vuoto.</p>
           </div>
           <div class="triads-actions">
             <button id="btn-play-triad" class="btn-primary">▶ Arpeggio</button>
-            <button id="btn-play-all-triads" class="btn-secondary">▶ Tutte e 7 in fila</button>
+            <button id="btn-play-all-triads" class="btn-secondary">▶ Tutte e 7 in fila (0–4)</button>
           </div>
         </div>
 
@@ -329,12 +336,12 @@
         <article class="card explain-card" id="triad-detail-card"></article>
 
         <article class="card practice-card">
-          <h3>🏋️ Visualizzazione &amp; Esercizi Triadi</h3>
+          <h3>🏋️ Visualizzazione &amp; Esercizi (Tasti 0–4)</h3>
 
           <div class="control-block">
             <span class="block-label">Modalità sul manico:</span>
             <div class="mode-pills" id="triad-view-pills">
-              <button class="pill-btn active" data-triad-view="shape">✋ Forma compatta (da imparare)</button>
+              <button class="pill-btn active" data-triad-view="shape">✋ Posizione Primi 4 Tasti (0–4)</button>
               <button class="pill-btn" data-triad-view="all">🗺️ Tutte le note sul manico</button>
             </div>
           </div>
@@ -351,14 +358,57 @@
           <div id="triad-exercise-panel" class="exercise-box"></div>
 
           <div class="tip-box">
-            <strong>🎸 Le 3 "forme" sul basso (trucco fondamentale!):</strong>
+            <strong>✋ Perché studiare le 7 triadi nei primi 4 tasti?</strong>
             <p>
-              Sul basso le corde sono tutte accordate alla stessa distanza (quarte giuste). Quindi ti basta memorizzare solo <strong>3 disegni geometrici</strong> per suonare TUTTE le triadi ovunque sul manico:
+              Restando fermo tra il <strong>capotasto (0) e il 4° tasto</strong>, impari a usare le corde a vuoto insieme alle dita 1–2–3–4 e a "vedere" tutti gli accordi del Mi Frigio nella stessa zona senza saltare su e giù per il manico!
             </p>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <!-- TAB 4: RIVOLTI DI MI MINORE SU TUTTO IL MANICO -->
+    <main id="tab-inversions" class="tab-panel">
+      <section class="card triads-selector-card">
+        <div class="triads-header">
+          <div>
+            <h3>🔄 Triade di Mi Minore (Mi · Sol · Si) — Tutti i Rivolti su Tutto il Manico</h3>
+            <p class="muted">Sono sempre le stesse 3 note del <strong>Mi minore</strong> (la casa del Mi Frigio), ma partendo dalla <strong>Tonica (Mi)</strong>, dalla <strong>Terza (Sol)</strong> o dalla <strong>Quinta (Si)</strong> lungo tutto il manico!</p>
+          </div>
+          <div class="triads-actions">
+            <button id="btn-play-inv" class="btn-primary">▶ Suona questo Rivolto</button>
+            <button id="btn-play-all-inv" class="btn-secondary">🚀 Tutti in salita (0 → 17)</button>
+          </div>
+        </div>
+
+        <div class="mode-pills" id="inv-filter-pills" style="margin-bottom:12px;">
+          <button class="pill-btn active" data-inv-filter="all-pos">🗺️ Tutte le posizioni in salita (9)</button>
+          <button class="pill-btn" data-inv-filter="root">Fondamentale (Mi–Sol–Si)</button>
+          <button class="pill-btn" data-inv-filter="first">1° Rivolto (Sol–Si–Mi)</button>
+          <button class="pill-btn" data-inv-filter="second">2° Rivolto (Si–Mi–Sol)</button>
+          <button class="pill-btn" data-inv-filter="neck">👁️ Tutto il manico (Mi·Sol·Si)</button>
+        </div>
+
+        <div id="inv-cards" class="inv-grid" role="list"></div>
+      </section>
+
+      <div class="grid-2">
+        <article class="card explain-card" id="inv-detail-card"></article>
+
+        <article class="card practice-card">
+          <h3>🏋️ Allenamento Rivolti di Mi Minore</h3>
+          <div class="mode-pills" id="inv-mode-pills">
+            <button class="pill-btn active" data-inv-mode="explore">👀 Esplora &amp; Suona</button>
+            <button class="pill-btn" data-inv-mode="quiz">🧠 Quiz: Quale Rivolto è?</button>
+          </div>
+          <div id="inv-exercise-panel" class="exercise-box"></div>
+
+          <div class="tip-box">
+            <strong>💡 Le 3 forme trasportabili del Mi minore sul manico:</strong>
             <ul class="clean-list">
-              <li><strong>Triade Maggiore</strong> (Fa, Sol, Do): dita <code>2 – 1 – 4</code> (Fondamentale → 1 corda sotto, 1 tasto indietro → +3 tasti).</li>
-              <li><strong>Triade Minore</strong> (Mi, La, Re): dita <code>1 – 4 – 3</code> (Fondamentale → stessa corda +3 tasti → 1 corda sotto, +2 tasti).</li>
-              <li><strong>Triade Diminuita</strong> (Si°): dita <code>1 – 4 – 2</code> (come la minore, ma la 5ª è 1 tasto più indietro!).</li>
+              <li><strong>Fondamentale (Mi → Sol → Si):</strong> dita <code>1 – 4 – 3</code> (es. 3ª corda tasto 7 → 10, poi 2ª corda tasto 9).</li>
+              <li><strong>1° Rivolto (Sol → Si → Mi):</strong> su 3 corde! <code>Sol</code> al tasto X → <code>Si</code> una corda sotto a X-1 → <code>Mi</code> ancora sotto a X-1 (es. <code>3–2–2</code>, <code>10–9–9</code>, <code>15–14–14</code>!).</li>
+              <li><strong>2° Rivolto (Si → Mi → Sol):</strong> facilissimo! <code>Si</code> al tasto X → <code>Mi</code> dritto sotto sullo stesso tasto X → <code>Sol</code> +3 tasti avanti (es. <code>2–2–5</code>, <code>7–7–10</code>, <code>9–9–12</code>, <code>14–14–17</code>!).</li>
             </ul>
           </div>
         </article>
