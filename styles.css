@@ -1948,3 +1948,227 @@ code {
   border-color: #d97706;
   color: #111;
 }
+
+
+/* ==========================================================================
+   TABLET & TOUCH UI OVERHAUL (iPad, Android Tablets, Compact Laptops)
+   ========================================================================== */
+
+@media (max-width: 1200px) {
+  .app-shell {
+    max-width: 100%;
+    padding: 12px 14px 36px;
+  }
+
+  /* Compact, clean studio top bar */
+  .top-bar {
+    gap: 10px;
+    margin-bottom: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+  }
+
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 19px;
+    border-radius: 10px;
+  }
+
+  .brand h1 {
+    font-size: 1.15rem;
+    gap: 7px;
+  }
+
+  .subtitle {
+    display: none;
+  }
+
+  .global-controls {
+    width: 100%;
+    gap: 8px;
+    justify-content: space-between;
+  }
+
+  .control-label {
+    display: none;
+  }
+
+  .seg-btn {
+    padding: 8px 11px;
+    font-size: 0.84rem;
+    min-height: 36px;
+  }
+
+  .btn-drone,
+  .btn-mic {
+    padding: 8px 12px;
+    min-height: 40px;
+    font-size: 0.84rem;
+  }
+
+  .rhythm-bar {
+    flex: 1 1 auto;
+    justify-content: space-between;
+    padding: 4px 10px 4px 4px;
+    min-height: 42px;
+  }
+
+  .rhythm-bpm input[type="range"] {
+    width: 90px;
+    height: 24px;
+  }
+
+  /* Single-row horizontal scrollable pill nav (saves 160px+ vertical space!) */
+  .module-nav {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .module-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-tab {
+    flex: 0 0 auto;
+    padding: 9px 14px;
+    gap: 8px;
+    border-radius: 999px;
+    min-height: 44px;
+  }
+
+  .tab-num {
+    width: 24px;
+    height: 24px;
+    font-size: 0.78rem;
+    border-radius: 999px;
+  }
+
+  .tab-text strong {
+    font-size: 0.88rem;
+  }
+
+  .tab-text small {
+    display: none;
+  }
+
+  /* Fretboard optimized for tablet touch */
+  .fretboard-card {
+    padding: 13px 14px;
+    margin-bottom: 14px;
+  }
+
+  .fretboard-header {
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+
+  .fretboard-header h2 {
+    font-size: 1.04rem;
+    margin-bottom: 2px;
+  }
+
+  .fretboard-header .muted {
+    font-size: 0.82rem;
+  }
+
+  .fretboard-scroll {
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -4px;
+    padding: 0 4px 6px;
+  }
+
+  .fb-cell {
+    height: 52px;
+  }
+
+  .note-dot {
+    min-width: 34px;
+    height: 34px;
+    font-size: 0.82rem;
+  }
+
+  .card {
+    padding: 15px;
+  }
+
+  .pill-btn,
+  .btn-primary,
+  .btn-secondary,
+  .quiz-opt-btn {
+    min-height: 42px;
+    padding: 9px 13px;
+    font-size: 0.88rem;
+  }
+
+  .triad-grid {
+    grid-template-columns: repeat(7, minmax(112px, 1fr));
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .session-timeline {
+    display: flex;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .timeline-step {
+    flex: 0 0 175px;
+  }
+}
+
+/* Tablet Portrait: put Practice Controls ABOVE Explanations so Bass + Quiz stay together! */
+@media (max-width: 960px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .grid-2 > .practice-card {
+    order: -1;
+  }
+
+  .session-stage {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .stage-timer-row {
+    gap: 12px;
+  }
+
+  .timer-display {
+    font-size: 1.9rem;
+    min-width: 104px;
+    padding: 6px 12px;
+  }
+}
+
+/* Smaller phones / narrow split-screen */
+@media (max-width: 600px) {
+  .module-nav {
+    display: flex;
+    grid-template-columns: none;
+  }
+
+  .triad-grid {
+    grid-template-columns: repeat(7, minmax(105px, 1fr));
+  }
+
+  .rhythm-bar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}

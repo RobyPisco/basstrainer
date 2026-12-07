@@ -1,5 +1,5 @@
 /* BassSheet Studio — Offline Service Worker */
-const CACHE_NAME = 'basssheet-studio-v1';
+const CACHE_NAME = 'basssheet-studio-v2';
 const ASSETS = [
   './',
   './index.html',

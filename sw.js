@@ -1,5 +1,5 @@
 /* Bass Trainer + BassSheet Studio — Unified Offline Service Worker (PWA) */
-const CACHE_NAME = 'bass-trainer-v2';
+const CACHE_NAME = 'bass-trainer-v3';
 const ASSETS = [
   './',
   './index.html',
