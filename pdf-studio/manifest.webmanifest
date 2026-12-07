@@ -1,0 +1,16 @@
+{
+  "name": "BassSheet Studio — Generatore PDF per Basso",
+  "short_name": "BassSheet PDF",
+  "description": "Generatore professionale offline di manici, pentagrammi, TAB, box verticali e diari BPM in PDF vettoriale per basso.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0e1118",
+  "theme_color": "#0e1118",
+  "lang": "it",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

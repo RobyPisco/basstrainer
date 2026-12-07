@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Bass Trainer — Mi Frigio &amp; Triadi</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="theme-color" content="#0f1117">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Bass Trainer">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🎸</div>
+        <div>
+          <h1>Bass Trainer <span class="badge-accent">Mi Frigio</span></h1>
+          <p class="subtitle">Il tuo percorso guidato su basso 4 corde (Mi · La · Re · Sol)</p>
+        </div>
+      </div>
+
+      <div class="global-controls">
+        <div class="control-group" title="Scegli come visualizzare i nomi delle note">
+          <span class="control-label">Notazione</span>
+          <div class="segmented" role="group" aria-label="Notazione note">
+            <button id="btn-notation-it" class="seg-btn active" data-notation="it">Do Re Mi</button>
+            <button id="btn-notation-en" class="seg-btn" data-notation="en">C D E</button>
+          </div>
+        </div>
+
+        <div class="control-group" title="Numero di tasti mostrati sul manico">
+          <span class="control-label">Manico</span>
+          <div class="segmented" role="group" aria-label="Estensione manico">
+            <button id="btn-frets-12" class="seg-btn" data-frets="12">12</button>
+            <button id="btn-frets-15" class="seg-btn" data-frets="15">15</button>
+            <button id="btn-frets-20" class="seg-btn active" data-frets="20">20 tasti</button>
+          </div>
+        </div>
+
+        <!-- Rhythm / Metronome / Drums -->
+        <div class="rhythm-bar" title="Metronomo o batteria base integrata">
+          <div class="segmented" role="group" aria-label="Ritmo">
+            <button class="seg-btn active" data-rhythm="off">⏹ Stop</button>
+            <button class="seg-btn" data-rhythm="click">⏱ Click</button>
+            <button class="seg-btn" data-rhythm="drums">🥁 Batteria</button>
+          </div>
+          <div class="rhythm-bpm">
+            <input type="range" id="global-bpm" min="45" max="140" value="75" aria-label="BPM globali">
+            <span id="global-bpm-val">75</span><small>BPM</small>
+          </div>
+          <div class="beat-leds" id="beat-leds" aria-hidden="true">
+            <span class="beat-led" data-beat="0"></span>
+            <span class="beat-led" data-beat="1"></span>
+            <span class="beat-led" data-beat="2"></span>
+            <span class="beat-led" data-beat="3"></span>
+          </div>
+        </div>
+
+        <button id="btn-drone" class="btn-drone" title="Suona un Mi basso continuo per sentire il colore del modo Frigio">
+          <span class="drone-dot"></span>
+          <span>Pedale Mi</span>
+        </button>
+
+        <button id="btn-mic" class="btn-mic" title="Ascolta il tuo basso vero dal microfono o dalla scheda audio">
+          <span class="mic-dot"></span>
+          <span>🎤 Mic Basso</span>
+        </button>
+
+        <button id="btn-install-pwa" class="btn-primary hidden" title="Installa Bass Trainer come app sul tuo tablet o PC">
+          📲 Installa App
+        </button>
+      </div>
+    </header>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="module-nav" aria-label="Moduli di studio">
+      <button class="nav-tab active" data-tab="find-e">
+        <span class="tab-num">1</span>
+        <span class="tab-text">
+          <strong>Trova il Mi</strong>
+          <small>Orientamento sul manico</small>
+        </span>
+      </button>
+      <button class="nav-tab" data-tab="scale">
+        <span class="tab-num">2</span>
+        <span class="tab-text">
+          <strong>Scala Mi Frigio</strong>
+          <small>Note, suono e diteggiature</small>
+        </span>
+      </button>
+      <button class="nav-tab" data-tab="triads">
+        <span class="tab-num">3</span>
+        <span class="tab-text">
+          <strong>Triadi del Mi Frigio</strong>
+          <small>Tutte le 7 triadi e arpeggi</small>
+        </span>
+      </button>
+      <button class="nav-tab" data-tab="routine">
+        <span class="tab-num">▶</span>
+        <span class="tab-text">
+          <strong>Sessione 15 min</strong>
+          <small>Allenamento guidato + teoria</small>
+        </span>
+      </button>
+      <button class="nav-tab" data-tab="loop-maker">
+        <span class="tab-num">🔁</span>
+        <span class="tab-text">
+          <strong>Crea &amp; Loop</strong>
+          <small>Costruisci e suona i tuoi esercizi</small>
+        </span>
+      </button>
+      <a class="nav-tab nav-tab-studio" href="pdf-studio/index.html" title="Apri BassSheet Studio — Generatore PDF completo">
+        <span class="tab-num">🖨️</span>
+        <span class="tab-text">
+          <strong>PDF Studio ↗</strong>
+          <small>Manici, Spartiti, TAB &amp; Diario</small>
+        </span>
+      </a>
+    </nav>
+
+    <!-- SHARED INTERACTIVE FRETBOARD CARD -->
+    <section id="fretboard-section" class="card fretboard-card">
+      <div class="fretboard-header">
+        <div>
+          <h2 id="fretboard-title">Manico del Basso — Tutti i Mi</h2>
+          <p id="fretboard-hint" class="muted">Clicca su qualsiasi tasto per ascoltare la nota. In alto la corda più sottile (Sol), in basso la più spessa (Mi), come nelle tablature.</p>
+        </div>
+        <div id="fretboard-legend" class="legend"></div>
+      </div>
+
+      <div class="fretboard-scroll">
+        <div id="fretboard" class="fretboard" aria-label="Manico del basso interattivo"></div>
+      </div>
+
+      <div class="fretboard-footer">
+        <div class="footer-left">
+          <div id="last-note-info" class="last-note-pill">
+            Clicca una nota sul manico per sentirla 🔊
+          </div>
+          <div id="mic-status-pill" class="mic-pill hidden">
+            🎤 In ascolto… suona una corda del basso!
+          </div>
+        </div>
+        <div class="fretboard-quick-tools">
+          <label class="checkbox-pill" title="Mostra i numeri delle dita della mano sinistra (1=Indice, 2=Medio, 3=Anulare, 4=Mignolo, 0=Corda a vuoto)">
+            <input type="checkbox" id="chk-show-fingers" checked>
+            <span>✋ Mostra dita (1–4)</span>
+          </label>
+          <label class="checkbox-pill" id="label-show-all-notes">
+            <input type="checkbox" id="chk-show-ghost-notes">
+            <span>Mostra tutte le note (aiuto)</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: TROVA IL MI -->
+    <main id="tab-find-e" class="tab-panel active">
+      <div class="grid-2">
+        <article class="card explain-card">
+          <h3>🎯 Perché partire dal Mi?</h3>
+          <p>
+            Il <strong>Mi</strong> è la tua <strong>nota "casa"</strong> (la tonica) sia perché è la corda più grave del basso, sia perché tutta la scala del <strong>Mi Frigio</strong> ruota attorno ad essa. Se sai trovare subito il Mi su ogni corda, non ti perdi mai sul manico!
+          </p>
+
+          <div class="callout callout-amber">
+            <strong>I punti chiave da memorizzare (su basso 20 tasti):</strong>
+            <ul class="clean-list">
+              <li><strong>4ª corda (Mi — la più grossa):</strong> tasto <strong>0</strong> (a vuoto) e tasto <strong>12</strong> (doppio pallino, un'ottava sopra).</li>
+              <li><strong>3ª corda (La):</strong> tasto <strong>7</strong> e tasto <strong>19</strong>.</li>
+              <li><strong>2ª corda (Re):</strong> tasto <strong>2</strong> e tasto <strong>14</strong>.</li>
+              <li><strong>1ª corda (Sol — la più sottile):</strong> tasto <strong>9</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="tip-box">
+            <strong>💡 Il trucco dell'ottava (forma a "L" diagonale):</strong>
+            <p>
+              Parti da qualsiasi Mi, scendi di <strong>2 corde</strong> (verso le corde più sottili) e vai avanti di <strong>2 tasti</strong>: trovi un altro Mi! Esempio: 4ª corda tasto <strong>0</strong> → 2ª corda tasto <strong>2</strong>. Oppure 3ª corda tasto <strong>7</strong> → 1ª corda tasto <strong>9</strong>!
+            </p>
+          </div>
+        </article>
+
+        <article class="card practice-card">
+          <h3>🏋️ Allenamento: Trova il Mi</h3>
+          <div class="mode-pills" role="group" aria-label="Modalità esercizio Trova il Mi">
+            <button class="pill-btn active" data-e-mode="explore">👀 Esplora (mostra i Mi)</button>
+            <button class="pill-btn" data-e-mode="find-all">🎯 Trovali tutti</button>
+            <button class="pill-btn" data-e-mode="random-string">⚡ Sfida corda casuale</button>
+          </div>
+
+          <div id="e-exercise-panel" class="exercise-box"></div>
+        </article>
+      </div>
+    </main>
+
+    <!-- TAB 2: SCALA MI FRIGIO -->
+    <main id="tab-scale" class="tab-panel">
+      <div class="grid-2">
+        <article class="card explain-card">
+          <h3>🌊 Cos'è la scala del Mi Frigio?</h3>
+          <p>
+            Il <strong>Mi Frigio</strong> (in inglese <em>E Phrygian</em>) è una scala minore dal suono <strong>scuro, spagnolo, flamenco o metal</strong>. E c'è una bellissima notizia per chi inizia:
+          </p>
+
+          <div class="callout callout-teal">
+            <strong>Il segreto più facile del mondo:</strong>
+            <p>
+              Il Mi Frigio usa <strong>zero diesis (#) e zero bemolli (b)</strong>! Sono esattamente le 7 note naturali (i tasti bianchi del pianoforte), ma invece di partire dal Do, <strong>parti e finisci sul Mi</strong>:
+            </p>
+            <div class="note-strip" id="scale-note-strip"></div>
+          </div>
+
+          <div class="callout callout-coral">
+            <strong>🔥 La nota "magica" del Frigio: il Fa (b2)</strong>
+            <p>
+              Subito dopo il <strong>Mi</strong> c'è il <strong>Fa</strong>, a distanza di <strong>1 solo tasto (1 semitono)</strong>. È proprio questo passo strettissimo (Mi → Fa) che crea la tensione tipica del Frigio! Accendi il pulsante <strong>"Pedale Mi"</strong> in alto e prova a suonare Mi, Fa, Sol sul manico per sentirlo subito.
+            </p>
+          </div>
+
+          <div class="formula-row">
+            <span class="formula-label">Formula intervalli:</span>
+            <span class="formula-pills">
+              <span class="fp fp-s">S</span>
+              <span class="fp">T</span>
+              <span class="fp">T</span>
+              <span class="fp">T</span>
+              <span class="fp fp-s">S</span>
+              <span class="fp">T</span>
+              <span class="fp">T</span>
+            </span>
+            <small class="muted">(S = 1 tasto · T = 2 tasti)</small>
+          </div>
+        </article>
+
+        <article class="card practice-card">
+          <h3>🎛️ Posizioni, Ascolto &amp; Quiz</h3>
+
+          <div class="control-block">
+            <span class="block-label">Tonalità della scala Frigia (di default: Mi Frigio):</span>
+            <div class="mode-pills" id="scale-key-pills">
+              <button class="pill-btn active" data-scale-root="4">Mi</button>
+              <button class="pill-btn" data-scale-root="5">Fa</button>
+              <button class="pill-btn" data-scale-root="7">Sol</button>
+              <button class="pill-btn" data-scale-root="9">La</button>
+              <button class="pill-btn" data-scale-root="11">Si</button>
+              <button class="pill-btn" data-scale-root="0">Do</button>
+              <button class="pill-btn" data-scale-root="2">Re</button>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <span class="block-label">Cosa visualizzare sul manico (tutte e 4 le corde):</span>
+            <div class="mode-pills" id="scale-view-pills">
+              <button class="pill-btn active" data-scale-view="all">Tutto il manico</button>
+              <button class="pill-btn" data-scale-view="two-oct">🚀 2 Ottave (basso → alto)</button>
+              <button class="pill-btn" data-scale-view="open">Posizione 1 (4 corde)</button>
+              <button class="pill-btn" data-scale-view="box7">Box centrale (4 corde)</button>
+              <button class="pill-btn" data-scale-view="box12">Box ottava (4 corde)</button>
+            </div>
+          </div>
+
+          <div class="control-block inline-row">
+            <div>
+              <span class="block-label">Etichette sui tasti:</span>
+              <div class="segmented" role="group">
+                <button class="seg-btn active" data-scale-label="name">Nome (Mi, Fa...)</button>
+                <button class="seg-btn" data-scale-label="degree">Gradi (1, b2, b3...)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-bar">
+            <button id="btn-play-scale" class="btn-primary">▶ Ascolta la Scala</button>
+            <button id="btn-stop-scale" class="btn-secondary">⏹ Stop</button>
+            <div class="bpm-control">
+              <label for="scale-bpm">Velocità: <strong id="scale-bpm-val">75</strong> BPM</label>
+              <input type="range" id="scale-bpm" min="45" max="140" value="75">
+            </div>
+          </div>
+
+          <div id="scale-position-tip" class="tip-box"></div>
+
+          <hr class="divider">
+
+          <div class="control-block">
+            <span class="block-label">Allenamento Scala:</span>
+            <div class="mode-pills" id="scale-quiz-pills">
+              <button class="pill-btn active" data-scale-mode="explore">👀 Esplora</button>
+              <button class="pill-btn" data-scale-mode="quiz-degree">🧠 Quiz Gradi &amp; Note</button>
+            </div>
+          </div>
+
+          <div id="scale-quiz-panel" class="exercise-box hidden"></div>
+        </article>
+      </div>
+    </main>
+
+    <!-- TAB 3: TRIADI DEL MI FRIGIO -->
+    <main id="tab-triads" class="tab-panel">
+      <section class="card triads-selector-card">
+        <div class="triads-header">
+          <div>
+            <h3>🔺 Le 7 Triadi del Mi Frigio</h3>
+            <p class="muted">Una <strong>triade</strong> è un accordo di 3 note prese dalla scala "a salti di uno": <strong>1ª (Fondamentale) – 3ª – 5ª</strong>. Clicca una triade per vederla sul manico e ascoltarla!</p>
+          </div>
+          <div class="triads-actions">
+            <button id="btn-play-triad" class="btn-primary">▶ Arpeggio</button>
+            <button id="btn-play-all-triads" class="btn-secondary">▶ Tutte e 7 in fila</button>
+          </div>
+        </div>
+
+        <div id="triad-cards" class="triad-grid" role="list"></div>
+      </section>
+
+      <div class="grid-2">
+        <article class="card explain-card" id="triad-detail-card"></article>
+
+        <article class="card practice-card">
+          <h3>🏋️ Visualizzazione &amp; Esercizi Triadi</h3>
+
+          <div class="control-block">
+            <span class="block-label">Modalità sul manico:</span>
+            <div class="mode-pills" id="triad-view-pills">
+              <button class="pill-btn active" data-triad-view="shape">✋ Forma compatta (da imparare)</button>
+              <button class="pill-btn" data-triad-view="all">🗺️ Tutte le note sul manico</button>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <span class="block-label">Allenamento:</span>
+            <div class="mode-pills" id="triad-mode-pills">
+              <button class="pill-btn active" data-triad-mode="explore">👀 Esplora</button>
+              <button class="pill-btn" data-triad-mode="build">🧩 Costruisci la Triade</button>
+              <button class="pill-btn" data-triad-mode="ear">👂 Riconosci la Triade</button>
+            </div>
+          </div>
+
+          <div id="triad-exercise-panel" class="exercise-box"></div>
+
+          <div class="tip-box">
+            <strong>🎸 Le 3 "forme" sul basso (trucco fondamentale!):</strong>
+            <p>
+              Sul basso le corde sono tutte accordate alla stessa distanza (quarte giuste). Quindi ti basta memorizzare solo <strong>3 disegni geometrici</strong> per suonare TUTTE le triadi ovunque sul manico:
+            </p>
+            <ul class="clean-list">
+              <li><strong>Triade Maggiore</strong> (Fa, Sol, Do): dita <code>2 – 1 – 4</code> (Fondamentale → 1 corda sotto, 1 tasto indietro → +3 tasti).</li>
+              <li><strong>Triade Minore</strong> (Mi, La, Re): dita <code>1 – 4 – 3</code> (Fondamentale → stessa corda +3 tasti → 1 corda sotto, +2 tasti).</li>
+              <li><strong>Triade Diminuita</strong> (Si°): dita <code>1 – 4 – 2</code> (come la minore, ma la 5ª è 1 tasto più indietro!).</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <!-- TAB 4: SESSIONE GUIDATA 15 MINUTI -->
+    <main id="tab-routine" class="tab-panel">
+      <!-- Interactive Guided Session Card -->
+      <section class="card session-card">
+        <div class="session-top">
+          <div>
+            <h3>⏱️ Sessione Guidata da 15 minuti — Allenati con il basso in mano</h3>
+            <p class="muted">Prendi il basso, premi <strong>Inizia Sessione</strong> e segui il manico qui sopra: il trainer ti guida a tempo attraverso 5 esercizi progressivi!</p>
+          </div>
+          <div class="session-progress-badge" id="session-history-badge">
+            🏆 Sessioni completate: <strong>0</strong>
+          </div>
+        </div>
+
+        <!-- 5 Blocks Timeline -->
+        <div class="session-timeline" id="session-timeline"></div>
+
+        <!-- Active Coach Stage -->
+        <div class="session-stage">
+          <div class="stage-main">
+            <div class="stage-timer-row">
+              <div class="timer-display" id="session-timer">03:00</div>
+              <div class="stage-meta">
+                <div class="stage-block-title" id="session-block-title">Blocco 1 · Caccia al Mi a tempo</div>
+                <div class="stage-instruction" id="session-instruction">Premi "Inizia Sessione" per partire con il primo esercizio guidato!</div>
+              </div>
+            </div>
+
+            <div class="stage-live-cue" id="session-live-cue">
+              🎸 Pronto? Accendi anche <strong>🎤 Mic Basso</strong> in alto se vuoi che il trainer ascolti le tue note!
+            </div>
+
+            <!-- Block-specific options / quiz area -->
+            <div id="session-extra-ui" class="session-extra-ui"></div>
+          </div>
+
+          <div class="stage-controls">
+            <button id="btn-session-toggle" class="btn-primary btn-lg">▶ Inizia Sessione</button>
+            <div class="stage-nav-row">
+              <button id="btn-session-prev" class="btn-secondary">← Prec.</button>
+              <button id="btn-session-next" class="btn-secondary">Succ. →</button>
+              <button id="btn-session-reset" class="btn-secondary">↺ Reset</button>
+            </div>
+            <label class="checkbox-pill" style="margin-top:6px;">
+              <input type="checkbox" id="chk-session-guide-audio" checked>
+              <span>🔊 Suona basso guida</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Theory Cheat Sheet below -->
+      <div class="grid-2" style="margin-top: 18px;">
+        <article class="card explain-card">
+          <h3>💡 Piccoli segreti per capire la teoria senza impazzire</h3>
+          <div class="callout callout-amber">
+            <strong>1. Perché si chiamano "i, bII, bIII, iv, v°, bVI, bvii"?</strong>
+            <ul class="clean-list">
+              <li><strong>MAIUSCOLO (bII, bIII, bVI)</strong> = Triade <strong>Maggiore</strong> (suono aperto/solare).</li>
+              <li><strong>minuscolo (i, iv, bvii)</strong> = Triade <strong>Minore</strong> (suono malinconico/scuro).</li>
+              <li><strong>con il pallino (v°)</strong> = Triade <strong>Diminuita</strong> (suono teso/sospeso).</li>
+            </ul>
+            <p class="small-note">Il simbolino <code>b</code> davanti (es. <code>bII</code>) indica che rispetto a una scala maggiore quel grado è abbassato di 1 tasto (Fa invece di Fa#).</p>
+          </div>
+        </article>
+
+        <article class="card explain-card">
+          <h3>✋ Consigli pratici per la mano sinistra &amp; microfono</h3>
+          <div class="callout callout-teal">
+            <strong>Leggere i numeri delle dita (pallino piccolo in alto a destra):</strong>
+            <p><code>0</code> = corda a vuoto · <code>1</code> = indice · <code>2</code> = medio · <code>3</code> = anulare · <code>4</code> = mignolo. Premi la corda <strong>appena prima della barretta metallica</strong> per evitare ronzii!</p>
+          </div>
+          <div class="tip-box">
+            <strong>🎤 Come usare "Mic Basso":</strong>
+            <p>Attiva <strong>🎤 Mic Basso</strong> in alto e suona una nota alla volta sul tuo basso (l'amplificatore a volume normale o una scheda audio aiutano molto). Il trainer riconosce la nota in tempo reale e la valida automaticamente nei quiz!</p>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <!-- TAB 5: GENERATORE MANICI PDF -->
+    <main id="tab-pdf-gen" class="tab-panel">
+      <section class="card pdf-controls-card no-print">
+        <div class="pdf-top-bar">
+          <div>
+            <h3>🖨️ Generatore di Manici da Basso in PDF</h3>
+            <p class="muted">Configura i tuoi fogli A4 con manici vettoriali nitidissimi. Puoi anche <strong>cliccare sui titoli</strong> o <strong>sui tasti nell'anteprima</strong> per personalizzare ogni singolo manico prima di salvare in PDF!</p>
+          </div>
+          <div class="pdf-export-actions">
+            <button id="btn-pdf-clear-custom" class="btn-secondary">↺ Pulisci segni manuali</button>
+            <button id="btn-pdf-print" class="btn-primary btn-lg-inline">🖨️ Stampa / Salva PDF</button>
+          </div>
+        </div>
+
+        <!-- Quick Presets -->
+        <div class="pdf-presets-row">
+          <span class="block-label" style="margin:0;">Modelli pronti (1 clic):</span>
+          <button class="pill-btn active" data-pdf-preset="blank-20">📝 Vuoti 20 tasti (3/pag)</button>
+          <button class="pill-btn" data-pdf-preset="blank-12">📝 Vuoti 12 tasti (4/pag)</button>
+          <button class="pill-btn" data-pdf-preset="mi-frigio-fill">🌊 Mi Frigio (pallini vuoti da riempire)</button>
+          <button class="pill-btn" data-pdf-preset="mi-frigio-full">🌊 Mi Frigio completo (note)</button>
+          <button class="pill-btn" data-pdf-preset="all-7-triads">🔺 Tutte le 7 Triadi del Mi Frigio</button>
+          <button class="pill-btn" data-pdf-preset="staff-tab-blank">🎼 Pentagramma + TAB (vuoto)</button>
+        </div>
+
+        <!-- Options Grid -->
+        <div class="pdf-options-grid">
+          <!-- Group 1: Basso -->
+          <div class="pdf-opt-box">
+            <h4>🎸 Strumento &amp; Manico</h4>
+            <div class="opt-row">
+              <label for="pdf-strings">Corde</label>
+              <select id="pdf-strings">
+                <option value="4" selected>4 corde (Mi–La–Re–Sol)</option>
+                <option value="5">5 corde (Si–Mi–La–Re–Sol)</option>
+                <option value="6">6 corde (Si–Mi–La–Re–Sol–Do)</option>
+              </select>
+            </div>
+            <div class="opt-row">
+              <label for="pdf-frets">Tasti mostrati</label>
+              <select id="pdf-frets">
+                <option value="12">12 tasti</option>
+                <option value="15">15 tasti</option>
+                <option value="20" selected>20 tasti</option>
+                <option value="24">24 tasti</option>
+              </select>
+            </div>
+            <div class="opt-row">
+              <label for="pdf-start-fret">Tasto iniziale</label>
+              <select id="pdf-start-fret">
+                <option value="0" selected>Dal capotasto (0–N)</option>
+                <option value="1">Dal 1° tasto (senza col. 0)</option>
+                <option value="5">Dal 5° tasto (box)</option>
+                <option value="7">Dal 7° tasto (box)</option>
+                <option value="12">Dal 12° tasto (ottava)</option>
+              </select>
+            </div>
+            <div class="opt-row">
+              <label for="pdf-notation">Etichette corde/note</label>
+              <select id="pdf-notation">
+                <option value="it" selected>Italiano (Sol Re La Mi)</option>
+                <option value="en">Internazionale (G D A E)</option>
+                <option value="num">Numeri corda (1ª–4ª)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Group 2: Contenuto -->
+          <div class="pdf-opt-box">
+            <h4>🎼 Contenuto dei Manici</h4>
+            <div class="opt-row">
+              <label for="pdf-content">Tipo contenuto</label>
+              <select id="pdf-content">
+                <option value="blank" selected>Vuoto (da scrivere a mano)</option>
+                <option value="root-only">Solo la Tonica (es. tutti i Mi)</option>
+                <option value="scale-phrygian">Scala Frigia (tutto il manico)</option>
+                <option value="scale-minor-pent">Scala Pentatonica Minore</option>
+                <option value="scale-major">Scala Maggiore</option>
+                <option value="triads-7">Scheda 7 Triadi del Mi Frigio</option>
+                <option value="staff-tab">🎼 Pentagramma + TAB (vuoto)</option>
+              </select>
+            </div>
+            <div class="opt-row hidden" id="pdf-staff-bars-row">
+              <label for="pdf-staff-bars">Battute per rigo (Pentagramma + TAB)</label>
+              <select id="pdf-staff-bars">
+                <option value="2" selected>2 battute larghe (come esempio)</option>
+                <option value="3">3 battute</option>
+                <option value="4">4 battute standard</option>
+              </select>
+            </div>
+            <div class="opt-row hidden" id="pdf-staff-time-row">
+              <label for="pdf-staff-time">Indicazione di tempo</label>
+              <select id="pdf-staff-time">
+                <option value="4/4" selected>4/4</option>
+                <option value="3/4">3/4</option>
+                <option value="6/8">6/8</option>
+                <option value="">Vuoto (da scrivere a mano)</option>
+              </select>
+            </div>
+            <div class="opt-row">
+              <label for="pdf-root">Tonalità</label>
+              <select id="pdf-root">
+                <option value="4" selected>Mi (E)</option>
+                <option value="5">Fa (F)</option>
+                <option value="7">Sol (G)</option>
+                <option value="9">La (A)</option>
+                <option value="11">Si (B)</option>
+                <option value="0">Do (C)</option>
+                <option value="2">Re (D)</option>
+              </select>
+            </div>
+            <div class="opt-row">
+              <label for="pdf-dot-style">Cosa scrivere nei pallini</label>
+              <select id="pdf-dot-style">
+                <option value="name" selected>Nome nota (Mi, Fa...)</option>
+                <option value="degree">Gradi (1, b2, b3...)</option>
+                <option value="empty">Pallino vuoto (esercizio!)</option>
+              </select>
+            </div>
+            <div class="opt-row">
+              <label for="pdf-color-mode">Stile stampa</label>
+              <select id="pdf-color-mode">
+                <option value="bw" selected>Bianco e Nero (risparmio inchiostro)</option>
+                <option value="color">A colori (Tonica / b2 / Scala)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Group 3: Impaginazione A4 -->
+          <div class="pdf-opt-box">
+            <h4>📄 Impaginazione A4</h4>
+            <div class="opt-row">
+              <label for="pdf-orientation">Orientamento foglio</label>
+              <select id="pdf-orientation">
+                <option value="landscape" selected>Orizzontale (A4 Landscape)</option>
+                <option value="portrait">Verticale (A4 Portrait)</option>
+              </select>
+            </div>
+            <div class="opt-row">
+              <label for="pdf-per-page">Manici per pagina</label>
+              <select id="pdf-per-page">
+                <option value="2">2 manici (grandi)</option>
+                <option value="3" selected>3 manici (bilanciati)</option>
+                <option value="4">4 manici / sistemi</option>
+                <option value="5">5 manici / sistemi</option>
+                <option value="6">6 sistemi (solo Pentagramma+TAB)</option>
+              </select>
+            </div>
+            <div class="opt-row">
+              <label for="pdf-pages">Numero pagine</label>
+              <select id="pdf-pages">
+                <option value="1" selected>1 pagina</option>
+                <option value="2">2 pagine</option>
+                <option value="3">3 pagine</option>
+                <option value="4">4 pagine</option>
+              </select>
+            </div>
+            <div class="opt-row">
+              <label for="pdf-sheet-title">Titolo intestazione</label>
+              <input type="text" id="pdf-sheet-title" value="Esercizi Basso — Manici Stampabili" placeholder="Titolo del foglio...">
+            </div>
+          </div>
+
+          <!-- Group 4: Extra didattici -->
+          <div class="pdf-opt-box">
+            <h4>✨ Extra sul Foglio</h4>
+            <label class="pdf-check">
+              <input type="checkbox" id="pdf-show-inlays" checked>
+              <span>Segnatasti (pallini 3, 5, 7, 9, 12, 15, 17, 19)</span>
+            </label>
+            <label class="pdf-check">
+              <input type="checkbox" id="pdf-show-tab">
+              <span>Aggiungi riga TAB (4 linee) sotto ogni manico</span>
+            </label>
+            <label class="pdf-check">
+              <input type="checkbox" id="pdf-show-notes-lines">
+              <span>Aggiungi righe per appunti sotto ogni manico</span>
+            </label>
+            <label class="pdf-check">
+              <input type="checkbox" id="pdf-show-guide-circles">
+              <span>Cerchietti guida leggeri (per scrivere a mano)</span>
+            </label>
+            <label class="pdf-check">
+              <input type="checkbox" id="pdf-show-footer" checked>
+              <span>Piè di pagina con data e numero pagina</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIVE A4 PREVIEW / PRINT AREA -->
+      <section class="pdf-preview-wrapper">
+        <div class="pdf-preview-bar no-print">
+          <span>👁️ <strong>Anteprima A4 in tempo reale</strong> — Clicca qualsiasi titolo per modificarlo o clicca sui tasti del manico per segnare/togliere pallini!</span>
+          <span id="pdf-preview-summary" class="muted"></span>
+        </div>
+        <div id="pdf-pages-container" class="pdf-pages-container"></div>
+      </section>
+    </main>
+
+    <!-- TAB 6: CREA & LOOP (CUSTOM EXERCISE BUILDER) -->
+    <main id="tab-loop-maker" class="tab-panel">
+      <div class="grid-2">
+        <!-- Left: Sequence & Player -->
+        <article class="card practice-card">
+          <div class="loop-header">
+            <div>
+              <h3>🔁 Crea il tuo Esercizio sul Manico</h3>
+              <p class="muted">Clicca i tasti sul manico qui sopra per aggiungere le note. Poi premi <strong>Suona in Loop</strong> per esercitarti a tempo!</p>
+            </div>
+          </div>
+
+          <div class="player-bar" style="margin-top:12px;">
+            <button id="btn-loop-play" class="btn-primary">▶ Suona in Loop</button>
+            <button id="btn-loop-stop" class="btn-secondary">⏹ Stop</button>
+            <button id="btn-loop-undo" class="btn-secondary" title="Rimuovi l'ultima nota aggiunta">↩ Annulla</button>
+            <button id="btn-loop-clear" class="btn-secondary">🗑️ Svuota</button>
+          </div>
+
+          <div class="control-block" style="margin-top:14px;">
+            <span class="block-label">Come riprodurre le note:</span>
+            <div class="mode-pills" id="loop-order-pills">
+              <button class="pill-btn" data-loop-order="click">📝 Ordine di clic</button>
+              <button class="pill-btn" data-loop-order="asc">⬆️ Dal grave all'acuto</button>
+              <button class="pill-btn active" data-loop-order="pingpong">⬆️⬇️ Su e Giù (Loop scala)</button>
+            </div>
+          </div>
+
+          <div class="control-block inline-row" style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;">
+            <div>
+              <span class="block-label">Ritmo a tempo:</span>
+              <div class="segmented" role="group" aria-label="Accompagnamento loop">
+                <button class="seg-btn active" data-loop-accomp="click">⏱ Click</button>
+                <button class="seg-btn" data-loop-accomp="drums">🥁 Batteria</button>
+                <button class="seg-btn" data-loop-accomp="none">🔇 Solo basso</button>
+              </div>
+            </div>
+            <label class="checkbox-pill" style="margin-top:14px;">
+              <input type="checkbox" id="chk-loop-countin" checked>
+              <span>🔔 Count-in (1–2–3–4)</span>
+            </label>
+            <label class="checkbox-pill" style="margin-top:14px;">
+              <input type="checkbox" id="chk-loop-repeat" checked>
+              <span>🔁 Loop infinito</span>
+            </label>
+          </div>
+
+          <div id="loop-status-cue" class="stage-live-cue hidden" style="margin-bottom:12px;"></div>
+
+          <div class="control-block">
+            <span class="block-label">Sequenza note (<span id="loop-count">0</span>) — clicca una nota per eliminarla:</span>
+            <div id="loop-sequence-strip" class="loop-sequence-strip">
+              <span class="muted">Nessuna nota ancora: clicca sul manico qui sopra oppure carica un modello qui a destra!</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Right: Presets, Save & Export to PDF -->
+        <article class="card explain-card">
+          <h3>💾 Modelli Pronti, Salvataggio &amp; PDF</h3>
+
+          <div class="control-block">
+            <span class="block-label">Carica un esercizio pronto (poi modificalo come vuoi):</span>
+            <div class="mode-pills">
+              <button class="pill-btn" data-loop-preset="mi-2oct-sol">🚀 Mi Frigio 2 Ottave (0 → 9 sul Sol)</button>
+              <button class="pill-btn" data-loop-preset="groove-ef">🔥 Riff Mi min ↔ Fa Magg</button>
+              <button class="pill-btn" data-loop-preset="triad-em">🔺 Arpeggio Mi minore</button>
+            </div>
+          </div>
+
+          <hr class="divider">
+
+          <div class="control-block">
+            <span class="block-label">Salva questo esercizio nel browser:</span>
+            <div class="save-row">
+              <input type="text" id="loop-save-name" placeholder="Nome esercizio (es. Mia scala Mi Frigio)..." class="text-input">
+              <button id="btn-loop-save" class="btn-primary">💾 Salva</button>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <span class="block-label">I tuoi esercizi salvati:</span>
+            <div id="loop-saved-list" class="saved-list"></div>
+          </div>
+
+          <hr class="divider">
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+            <span class="muted">Vuoi stampare questo esercizio su foglio A4 in PDF Studio?</span>
+            <button id="btn-loop-to-pdf" class="btn-secondary">🖨️ Apri in PDF Studio</button>
+          </div>
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>BassSheet Studio — Generatore Fogli &amp; Manici PDF per Basso</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="theme-color" content="#0f1117">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BassSheet Studio">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="studio-layout">
+    <!-- TOP BAR -->
+    <header class="studio-topbar no-print">
+      <div class="brand">
+        <a href="../index.html" class="btn-secondary back-trainer-btn" title="Torna al Bass Trainer">← Bass Trainer</a>
+        <div class="brand-logo" aria-hidden="true">🖨️</div>
+        <div>
+          <h1>BassSheet Studio <span class="badge">PDF Vettoriale</span></h1>
+          <p class="subtitle">Generatore professionale di manici, spartiti, TAB, box e fogli di studio per basso</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-save-local" class="btn-secondary" title="Salva questa configurazione nel browser">💾 Salva Bozza</button>
+        <button id="btn-export-json" class="btn-secondary" title="Esporta configurazione e segni manuali in file JSON">⬇ Esporta</button>
+        <label class="btn-secondary file-btn" title="Importa un file JSON salvato in precedenza">
+          ⬆ Importa
+          <input type="file" id="input-import-json" accept=".json" hidden>
+        </label>
+        <button id="btn-clear-marks" class="btn-secondary">↺ Pulisci Segni</button>
+        <button id="btn-toggle-sidebar" class="btn-secondary tablet-only" title="Mostra o nascondi il pannello opzioni">⚙️ Opzioni</button>
+        <button id="btn-install-pwa" class="btn-secondary hidden" title="Installa BassSheet Studio come app sul tablet">📲 Installa App</button>
+        <button id="btn-print" class="btn-primary btn-print">🖨️ Stampa / Salva PDF</button>
+      </div>
+    </header>
+
+    <!-- QUICK TEMPLATE STRIP -->
+    <nav class="template-strip no-print" aria-label="Tipo di foglio">
+      <button class="tpl-btn active" data-sheet-type="necks">
+        <span>🎸</span><strong>Manici Orizzontali</strong><small>12–24 tasti · Scale · Triadi</small>
+      </button>
+      <button class="tpl-btn" data-sheet-type="staff-tab">
+        <span>🎼</span><strong>Pentagramma + TAB</strong><small>Chiave di basso + Tablatura</small>
+      </button>
+      <button class="tpl-btn" data-sheet-type="staff-only">
+        <span>🎵</span><strong>Solo Pentagramma</strong><small>Foglio pentagrammato basso</small>
+      </button>
+      <button class="tpl-btn" data-sheet-type="tab-only">
+        <span>🔢</span><strong>Solo TAB</strong><small>Tablatura 4 / 5 / 6 corde</small>
+      </button>
+      <button class="tpl-btn" data-sheet-type="boxes">
+        <span>📊</span><strong>Box Verticali</strong><small>Griglia accordi &amp; diteggiature</small>
+      </button>
+      <button class="tpl-btn" data-sheet-type="practice-log">
+        <span>📅</span><strong>Diario Studio BPM</strong><small>Tabella routine + 2 manici</small>
+      </button>
+    </nav>
+
+    <!-- MAIN WORKSPACE: SIDEBAR + LIVE A4 PREVIEW -->
+    <div class="studio-body">
+      <!-- LEFT OPTIONS SIDEBAR -->
+      <aside class="sidebar no-print">
+        <!-- Quick Presets -->
+        <section class="panel-section">
+          <h3>⚡ Modelli Pronti (1 clic)</h3>
+          <div class="preset-chips">
+            <button class="chip-btn" data-preset="blank-20">Manici vuoti 20 tasti</button>
+            <button class="chip-btn" data-preset="blank-12">Manici vuoti 12 tasti</button>
+            <button class="chip-btn" data-preset="mi-frigio-fill">Mi Frigio (da riempire)</button>
+            <button class="chip-btn" data-preset="mi-frigio-triads">7 Triadi Mi Frigio</button>
+            <button class="chip-btn" data-preset="staff-tab-2">Pentagramma + TAB (2 batt.)</button>
+            <button class="chip-btn" data-preset="staff-tab-4">Pentagramma + TAB (4 batt.)</button>
+            <button class="chip-btn" data-preset="boxes-9">9 Box Verticali</button>
+            <button class="chip-btn" data-preset="practice-week">Diario Settimanale BPM</button>
+          </div>
+        </section>
+
+        <!-- Page & Header -->
+        <section class="panel-section">
+          <h3>📄 Foglio A4 &amp; Intestazione</h3>
+          <div class="field">
+            <label for="opt-title">Titolo foglio</label>
+            <input type="text" id="opt-title" value="Esercizi Basso — Manici Stampabili">
+          </div>
+          <div class="field-2">
+            <div class="field">
+              <label for="opt-orientation">Orientamento</label>
+              <select id="opt-orientation">
+                <option value="landscape" selected>Orizzontale</option>
+                <option value="portrait">Verticale</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="opt-pages">Pagine</label>
+              <select id="opt-pages">
+                <option value="1" selected>1 pagina</option>
+                <option value="2">2 pagine</option>
+                <option value="3">3 pagine</option>
+                <option value="4">4 pagine</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-2">
+            <div class="field" id="wrap-per-page">
+              <label for="opt-per-page" id="lbl-per-page">Elementi / pagina</label>
+              <select id="opt-per-page">
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+                <option value="10">10</option>
+                <option value="12">12</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="opt-color">Stile stampa</label>
+              <select id="opt-color">
+                <option value="bw" selected>Bianco e Nero</option>
+                <option value="color">A colori</option>
+              </select>
+            </div>
+          </div>
+          <label class="check-row"><input type="checkbox" id="opt-header-meta" checked><span>Mostra riga Nome / Data / BPM</span></label>
+          <label class="check-row"><input type="checkbox" id="opt-footer" checked><span>Piè di pagina con numero pagina</span></label>
+        </section>
+
+        <!-- Instrument Settings -->
+        <section class="panel-section" id="sec-instrument">
+          <h3>🎸 Basso &amp; Accordatura</h3>
+          <div class="field">
+            <label for="opt-tuning">Corde e Accordatura</label>
+            <select id="opt-tuning">
+              <option value="4-std" selected>4 corde — Standard (Mi La Re Sol)</option>
+              <option value="4-dropd">4 corde — Drop D (Re La Re Sol)</option>
+              <option value="4-eb">4 corde — Mezzo tono sotto (Mib Lab Reb Solb)</option>
+              <option value="5-std">5 corde — Standard (Si Mi La Re Sol)</option>
+              <option value="6-std">6 corde — Standard (Si Mi La Re Sol Do)</option>
+            </select>
+          </div>
+          <div class="field-2" id="wrap-frets-row">
+            <div class="field">
+              <label for="opt-frets">Tasti</label>
+              <select id="opt-frets">
+                <option value="12">12 tasti</option>
+                <option value="15">15 tasti</option>
+                <option value="20" selected>20 tasti</option>
+                <option value="24">24 tasti</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="opt-start-fret">Tasto iniziale</label>
+              <select id="opt-start-fret">
+                <option value="0" selected>0 (capotasto)</option>
+                <option value="1">1 (senza col. 0)</option>
+                <option value="3">3° tasto</option>
+                <option value="5">5° tasto</option>
+                <option value="7">7° tasto</option>
+                <option value="12">12° tasto</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" id="wrap-notation">
+            <label for="opt-notation">Notazione</label>
+            <select id="opt-notation">
+              <option value="it" selected>Italiano (Do Re Mi)</option>
+              <option value="en">Internazionale (C D E)</option>
+              <option value="num">Numeri corda (1ª–4ª)</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Neck Content & Brush (only for necks) -->
+        <section class="panel-section" id="sec-neck-content">
+          <h3>🎼 Contenuto &amp; Pennello Manici</h3>
+          <div class="field">
+            <label for="opt-content">Pre-compilazione</label>
+            <select id="opt-content">
+              <option value="blank" selected>Vuoto (da compilare a mano)</option>
+              <option value="root">Solo Tonica (es. tutti i Mi)</option>
+              <optgroup label="Scale &amp; Modi">
+                <option value="phrygian">Scala Frigia (Mi Frigio…)</option>
+                <option value="major">Scala Maggiore (Ionica)</option>
+                <option value="minor">Scala Minore Naturale (Eolia)</option>
+                <option value="dorian">Scala Dorica</option>
+                <option value="mixolydian">Scala Misolidia</option>
+                <option value="pent-min">Pentatonica Minore</option>
+                <option value="pent-maj">Pentatonica Maggiore</option>
+                <option value="blues">Scala Blues</option>
+                <option value="harm-min">Minore Armonica</option>
+                <option value="chromatic">Tutte le note (Cromatica)</option>
+              </optgroup>
+              <optgroup label="Triadi &amp; Arpeggi">
+                <option value="triads-phrygian">Tutte le 7 Triadi della Scala Frigia</option>
+                <option value="arp-maj">Arpeggio Triade Maggiore</option>
+                <option value="arp-min">Arpeggio Triade Minore</option>
+                <option value="arp-dim">Arpeggio Triade Diminuita</option>
+                <option value="arp-m7">Arpeggio Minore 7 (m7)</option>
+                <option value="arp-7">Arpeggio Dominante 7</option>
+                <option value="arp-maj7">Arpeggio Maggiore 7 (Maj7)</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="field-2">
+            <div class="field">
+              <label for="opt-root">Tonalità</label>
+              <select id="opt-root">
+                <option value="4" selected>Mi (E)</option>
+                <option value="5">Fa (F)</option>
+                <option value="6">Fa# (F#)</option>
+                <option value="7">Sol (G)</option>
+                <option value="8">Sol# (G#)</option>
+                <option value="9">La (A)</option>
+                <option value="10">Sib (Bb)</option>
+                <option value="11">Si (B)</option>
+                <option value="0">Do (C)</option>
+                <option value="1">Do# (C#)</option>
+                <option value="2">Re (D)</option>
+                <option value="3">Mib (Eb)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="opt-dot-label">Testo pallini</label>
+              <select id="opt-dot-label">
+                <option value="name" selected>Nome nota</option>
+                <option value="degree">Gradi (1, b2…)</option>
+                <option value="empty">Pallino vuoto</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="opt-brush">Pennello clic manuale sull'anteprima</label>
+            <select id="opt-brush">
+              <option value="auto" selected>● Nome nota automatico (Tonica nera)</option>
+              <option value="root">● Pallino pieno scuro (Tonica)</option>
+              <option value="empty">○ Pallino vuoto (da riempire a penna)</option>
+              <option value="f1">① Dito 1 (Indice)</option>
+              <option value="f2">② Dito 2 (Medio)</option>
+              <option value="f3">③ Dito 3 (Anulare)</option>
+              <option value="f4">④ Dito 4 (Mignolo)</option>
+            </select>
+          </div>
+
+          <label class="check-row"><input type="checkbox" id="opt-inlays" checked><span>Segnatasti (3, 5, 7, 9, 12, 15, 17, 19)</span></label>
+          <label class="check-row"><input type="checkbox" id="opt-neck-tab"><span>Aggiungi riga TAB sotto ogni manico</span></label>
+          <label class="check-row"><input type="checkbox" id="opt-notes-lines"><span>Aggiungi righe per appunti</span></label>
+          <label class="check-row"><input type="checkbox" id="opt-guide-circles"><span>Cerchietti guida leggeri</span></label>
+        </section>
+
+        <!-- Staff & TAB Settings (for staff-tab, staff-only, tab-only) -->
+        <section class="panel-section hidden" id="sec-staff-opts">
+          <h3>🎼 Opzioni Pentagramma &amp; TAB</h3>
+          <div class="field-2">
+            <div class="field">
+              <label for="opt-bars">Battute / rigo</label>
+              <select id="opt-bars">
+                <option value="0">Nessuna (continuo)</option>
+                <option value="2" selected>2 battute larghe</option>
+                <option value="3">3 battute</option>
+                <option value="4">4 battute</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="opt-time-sig">Tempo</label>
+              <select id="opt-time-sig">
+                <option value="4/4" selected>4/4</option>
+                <option value="3/4">3/4</option>
+                <option value="2/4">2/4</option>
+                <option value="6/8">6/8</option>
+                <option value="12/8">12/8</option>
+                <option value="5/4">5/4</option>
+                <option value="">Vuoto</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" id="wrap-key-sig">
+            <label for="opt-key-sig">Armatura di chiave (Diesis / Bemolli)</label>
+            <select id="opt-key-sig">
+              <option value="0" selected>Nessuna (Do Magg / La min / Mi Frigio)</option>
+              <option value="1#">1♯ — Sol Magg / Mi min</option>
+              <option value="2#">2♯ — Re Magg / Si min</option>
+              <option value="3#">3♯ — La Magg / Fa# min</option>
+              <option value="1b">1♭ — Fa Magg / Re min</option>
+              <option value="2b">2♭ — Sib Magg / Sol min</option>
+              <option value="3b">3♭ — Mib Magg / Do min</option>
+            </select>
+          </div>
+          <label class="check-row"><input type="checkbox" id="opt-bar-numbers"><span>Numera le battute in piccolo</span></label>
+        </section>
+
+        <!-- Saved Drafts -->
+        <section class="panel-section">
+          <h3>📁 Bozze salvate</h3>
+          <div id="saved-drafts-list" class="drafts-list">
+            <span class="muted">Nessuna bozza salvata.</span>
+          </div>
+        </section>
+      </aside>
+
+      <!-- RIGHT LIVE A4 PREVIEW -->
+      <main class="preview-pane">
+        <div class="preview-toolbar no-print">
+          <div class="preview-hint" id="preview-hint">
+            👁️ <strong>Anteprima A4 dal vivo</strong> — Clicca sui titoli per modificarli, clicca sui tasti (o sulle corde a vuoto) per segnare note!
+          </div>
+          <div class="preview-controls-right">
+            <div class="bpm-mini" title="Velocità ascolto rapido dei manici">
+              <span>BPM Loop:</span>
+              <input type="range" id="preview-bpm" min="50" max="140" value="80">
+              <strong id="preview-bpm-val">80</strong>
+            </div>
+            <span id="preview-badge" class="badge-pill">1 pagina A4</span>
+          </div>
+        </div>
+
+        <div id="pages-stage" class="pages-stage"></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
